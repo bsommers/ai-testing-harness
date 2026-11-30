@@ -30,4 +30,10 @@ Navigation hub for the **ai-testing** harness (v0.1.0).
 
 ## Showcase site
 
-Static overview for GitHub Pages: [index.html](index.html) (relative links only).
+Neon-grid GitHub Pages landing page: **[index.html](index.html)** (served at [bsommers.github.io/ai-testing-harness](https://bsommers.github.io/ai-testing-harness/)).
+
+- In-page Markdown viewer (`assets/js/md-viewer.js`) with **Download raw .md**
+- Capability explorer (CLI / pillars / pipelines)
+- Architecture graphic: [assets/examples/architecture-overview.svg](assets/examples/architecture-overview.svg)
+
+[← Back to Project README](../README.md)

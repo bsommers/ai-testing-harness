@@ -1,8 +1,14 @@
 # ai-testing
 
+[![Pages](https://img.shields.io/badge/GitHub%20Pages-showcase-00e5ff?style=flat-square)](https://bsommers.github.io/ai-testing-harness/)
+
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="ai-testing hero banner" width="900">
+</p>
+
 **AI trustworthiness testing harness** for live application targets and optional in-repo agent security evaluation.
 
-Version **0.1.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing`
+Version **0.1.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing` · Showcase: [GitHub Pages](https://bsommers.github.io/ai-testing-harness/)
 
 ## What it does
 
@@ -23,7 +29,11 @@ Version **0.1.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing`
 | `tests/` | Tiered pytest suite |
 | `scripts/verify.sh` | Verification gate |
 
-Full documentation: **[docs/README.md](docs/README.md)**
+## Visual architecture
+
+![TargetSpec → pipelines → RunReport across four pillars](docs/assets/examples/architecture-overview.svg)
+
+Full documentation: **[docs/README.md](docs/README.md)** · Live showcase: **[docs/index.html](https://bsommers.github.io/ai-testing-harness/)**
 
 ## Quickstart
 
