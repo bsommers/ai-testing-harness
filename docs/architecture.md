@@ -2,6 +2,8 @@
 
 ## Layers
 
+![Architecture overview](assets/examples/architecture-overview.svg)
+
 ```
 TargetSpec  →  RunContext  →  Pipeline  →  RunReport  →  output/runs/*.json
                     │
