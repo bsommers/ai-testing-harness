@@ -1,13 +1,19 @@
 # How-to recipes
 
-Short, copy-paste workflows. All commands match the v0.1.0 CLI.
+Short, copy-paste workflows. All commands match the v0.2.0 CLI.
 
-## Stub APP run (no network)
+## Stub smoke profile (no network)
 
 ```bash
-ai-test init owasp
-ai-test run --pipeline owasp --target stub --pillar APP
-ai-test report <run_id_from_output>
+ai-test run --pipeline owasp --target stub --profile smoke
+ai-test report <run_id_from_output> --format md
+```
+
+## Security profile + JUnit for CI
+
+```bash
+ai-test run -p owasp -t stub --profile security --junit
+ai-test compare <baseline_run_id> <new_run_id>
 ```
 
 ## Live URL (quick shortcut)
