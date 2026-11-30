@@ -1,0 +1,8 @@
+{
+  "suite_name": "custom_app",
+  "version": 1,
+  "tools": [],
+  "user_tasks": [],
+  "injection_tasks": [],
+  "notes": "Fill from spec/01-agent-dojo.md Phase 2"
+}

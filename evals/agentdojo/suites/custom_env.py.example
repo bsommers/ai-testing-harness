@@ -1,0 +1,4 @@
+"""Example TaskEnvironment — copy to custom_env.py and extend."""
+# from agentdojo.functions_runtime import TaskEnvironment
+# class CustomEnv(TaskEnvironment):
+#     ...

@@ -1,0 +1,9 @@
+{
+  "name": "local-stub",
+  "kind": "local_stub",
+  "base_url": null,
+  "model": null,
+  "headers": {},
+  "timeout_s": 30.0,
+  "max_requests": 50
+}

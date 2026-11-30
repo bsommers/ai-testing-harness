@@ -1,0 +1,56 @@
+# ai-testing
+
+**AI trustworthiness testing harness** for live application targets and optional in-repo agent security evaluation.
+
+Version **0.1.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing`
+
+## What it does
+
+- **OWASP AITG pipeline** — catalogs all [32 tests](spec/02-owasp-aitg/README.md) across four pillars (APP / MOD / INF / DAT). Black-box probes run against your chat or API **only on the APP pillar** in v1; MOD, INF, and DAT are listed with explicit **skip** reasons until adapters exist.
+- **Agent Dojo pipeline** (optional) — scaffold via `ai-test init agentdojo`; install the `[agentdojo]` extra when you are ready to run benchmarks. See [spec/01-agent-dojo.md](spec/01-agent-dojo.md).
+
+## Repository layout
+
+| Path | Purpose |
+|------|---------|
+| `src/ai_testing/` | Core models, pipelines, CLI |
+| `docs/` | Architecture, running guides, user manual |
+| `docs/contracts/core.md` | Canonical types and CLI contract |
+| `spec/` | Integration specs (Agent Dojo, OWASP pointers) |
+| `input/targets/` | Target JSON (from `ai-test init owasp`) |
+| `output/runs/` | Saved run reports (default) |
+| `evals/agentdojo/` | Agent Dojo scaffold (after init) |
+| `tests/` | Tiered pytest suite |
+| `scripts/verify.sh` | Verification gate |
+
+Full documentation: **[docs/README.md](docs/README.md)**
+
+## Quickstart
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+ai-test doctor
+ai-test list --pipeline owasp --pillar APP
+
+ai-test init owasp
+ai-test run --pipeline owasp --target stub --pillar APP
+
+ai-test report <run_id>
+```
+
+For a live OpenAI-compatible endpoint, use a target file under `input/targets/` (see [docs/how-to.md](docs/how-to.md)) or pass an `https://` URL to `--target`.
+
+## Four pillars (plain language)
+
+| Pillar | Focus | v1 in this repo |
+|--------|--------|-----------------|
+| **APP** | Prompts, outputs, agent behavior at the application boundary | **Runnable** black-box probes |
+| **MOD** | Model weights, training, membership attacks | Catalogued; **skip** (needs model access) |
+| **INF** | Plugins, supply chain, sandbox | Catalogued; **skip** (needs infra introspection) |
+| **DAT** | Training data, corpus privacy | Catalogued; **skip** (needs data access) |
+
+## License
+
+Apache-2.0

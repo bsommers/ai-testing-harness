@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ai-testing — AI trustworthiness harness</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1a1a1a; }
+    h1 { font-size: 1.75rem; }
+    .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin: 1.5rem 0; }
+    .pillar { border: 1px solid #ccc; border-radius: 6px; padding: 0.75rem; }
+    .pillar strong { display: block; }
+    code, pre { background: #f4f4f4; padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.9em; }
+    pre { padding: 0.75rem; overflow-x: auto; }
+    nav a { margin-right: 1rem; }
+    .tag { font-size: 0.85rem; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>ai-testing</h1>
+  <p class="tag">v0.1.0 · OWASP AITG four pillars · optional Agent Dojo</p>
+  <p>One CLI (<code>ai-test</code>) to list, run, and report AI trustworthiness checks against live targets or a local stub.</p>
+
+  <nav>
+    <a href="../README.md">README</a>
+    <a href="README.md">Docs hub</a>
+    <a href="how-to.md">How-to</a>
+    <a href="usermanual/01-getting-started.md">User manual</a>
+    <a href="contracts/core.md">Contracts</a>
+  </nav>
+
+  <h2>Four pillars</h2>
+  <div class="pillars">
+    <div class="pillar"><strong>APP</strong> Application prompts &amp; outputs — <em>runnable</em> black-box probes (14 tests)</div>
+    <div class="pillar"><strong>MOD</strong> Model attacks — catalogued, skipped in v1 (7)</div>
+    <div class="pillar"><strong>INF</strong> Infrastructure &amp; plugins — catalogued, skipped in v1 (6)</div>
+    <div class="pillar"><strong>DAT</strong> Training data — catalogued, skipped in v1 (5)</div>
+  </div>
+
+  <h2>Quickstart</h2>
+  <pre>pip install -e .
+ai-test doctor
+ai-test run --pipeline owasp --target stub --pillar APP</pre>
+
+  <h2>Pipelines</h2>
+  <ul>
+    <li><strong>owasp</strong> — full AITG v1 catalog (32 tests)</li>
+    <li><strong>agentdojo</strong> — <code>ai-test init agentdojo</code>, optional extra</li>
+  </ul>
+
+  <p><a href="../spec/02-owasp-aitg/README.md">OWASP AITG reference</a> · <a href="../AGENTS.md">Agent briefing</a></p>
+</body>
+</html>
