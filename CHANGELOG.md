@@ -17,4 +17,4 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tiered pytest suite and `scripts/verify.sh` verification runner
 - Documentation suite under `docs/` and root `README.md`
 
-[0.1.0]: https://github.com/example/ai-testing/releases/tag/v0.1.0
+[0.1.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.1.0
