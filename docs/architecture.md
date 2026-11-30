@@ -26,7 +26,7 @@ TargetSpec  →  RunContext  →  Pipeline  →  RunReport  →  output/runs/*.j
 ### OWASP (`--pipeline owasp`)
 
 - **Catalog**: 32 tests from [OWASP AITG v1](../spec/02-owasp-aitg/README.md) — 14 APP, 7 MOD, 6 INF, 5 DAT.  
-- **Execution**: APP tests issue black-box probes via the target client. MOD/INF/DAT return `skip` with pillar-specific reasons (see catalog in `src/ai_testing/pipelines/owasp/catalog.py`).  
+- **Execution**: APP tests + **AITG-INF-02** (request budget) issue probes via the target client. Other MOD/INF/DAT cases return `skip` with pillar-specific reasons (`src/ai_testing/pipelines/owasp/catalog.py`).  
 - **Init**: `ai-test init owasp` writes `input/targets/local_stub.json` and an OpenAI-compatible example.
 
 ### Agent Dojo (`--pipeline agentdojo`)

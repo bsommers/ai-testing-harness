@@ -39,7 +39,7 @@
   <!-- telemetry pills -->
   <g font-family="ui-monospace, Menlo, monospace" font-size="16">
     <rect x="320" y="240" width="110" height="36" rx="6" fill="#0b1428" stroke="#00e5ff" stroke-width="1.5"/>
-    <text x="340" y="263" fill="#00e5ff">v0.1.0</text>
+    <text x="340" y="263" fill="#00e5ff">v0.2.0</text>
     <rect x="450" y="240" width="130" height="36" rx="6" fill="#0b1428" stroke="#00ff9d" stroke-width="1.5"/>
     <text x="468" y="263" fill="#00ff9d">32 tests</text>
     <rect x="600" y="240" width="140" height="36" rx="6" fill="#0b1428" stroke="#38bdf8" stroke-width="1.5"/>

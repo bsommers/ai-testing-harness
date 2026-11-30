@@ -141,11 +141,11 @@
         <div>
           <p class="muted" style="margin-top:0">Live-target AI trustworthiness testing informed by the OWASP AI Testing Guide, with an optional Agent Dojo pipeline for in-repo agent evals.</p>
           <div class="metrics" aria-label="Live counters">
-            <span class="metric">v0.1.0</span>
+            <span class="metric">v0.2.0</span>
             <span class="metric em">32 AITG tests</span>
-            <span class="metric">4 pillars</span>
-            <span class="metric am">2 pipelines</span>
-            <span class="metric">APP runnable</span>
+            <span class="metric">15 runnable</span>
+            <span class="metric am">4 profiles</span>
+            <span class="metric">MD + JUnit</span>
           </div>
           <div class="actions">
             <button type="button" class="btn" data-copy="#install-snippet">Copy install</button>
@@ -178,12 +178,14 @@
         <article class="cap" data-cap="cli"><strong>ai-test list</strong><br><span class="muted">-p / --pillar catalog</span></article>
         <article class="cap" data-cap="cli"><strong>ai-test init</strong><br><span class="muted">owasp | agentdojo</span></article>
         <article class="cap" data-cap="cli"><strong>ai-test run</strong><br><span class="muted">--pipeline --target --pillar</span></article>
-        <article class="cap" data-cap="cli"><strong>ai-test report</strong><br><span class="muted">Pretty-print run JSON</span></article>
+        <article class="cap" data-cap="cli"><strong>ai-test report</strong><br><span class="muted">table | md | json | junit</span></article>
+        <article class="cap" data-cap="cli"><strong>ai-test compare</strong><br><span class="muted">Diff runs / regressions</span></article>
+        <article class="cap" data-cap="cli"><strong>--profile</strong><br><span class="muted">smoke | app | security | full</span></article>
         <article class="cap" data-cap="pipeline"><strong>pipeline: owasp</strong><br><span class="tag">32 tests</span></article>
         <article class="cap" data-cap="pipeline"><strong>pipeline: agentdojo</strong><br><span class="tag skip">optional extra</span></article>
         <article class="cap" data-cap="pillar"><img src="assets/icons/icon-app.svg" alt="">APP<br><span class="tag">14 runnable</span></article>
         <article class="cap" data-cap="pillar"><img src="assets/icons/icon-mod.svg" alt="">MOD<br><span class="tag skip">7 skip</span></article>
-        <article class="cap" data-cap="pillar"><img src="assets/icons/icon-inf.svg" alt="">INF<br><span class="tag skip">6 skip</span></article>
+        <article class="cap" data-cap="pillar"><img src="assets/icons/icon-inf.svg" alt="">INF<br><span class="tag">INF-02 runnable</span></article>
         <article class="cap" data-cap="pillar"><img src="assets/icons/icon-dat.svg" alt="">DAT<br><span class="tag skip">5 skip</span></article>
       </div>
     </section>
@@ -196,8 +198,9 @@
         </div>
         <pre class="recipe" id="install-snippet">pip install -e ".[dev]"
 ai-test doctor
-ai-test list --pipeline owasp --pillar APP
-ai-test run --pipeline owasp --target stub --pillar APP
+ai-test run --pipeline owasp --target stub --profile smoke
+ai-test run -p owasp -t stub --profile security --junit
+ai-test compare &lt;before-run-id&gt; &lt;after-run-id&gt;
 ai-test init agentdojo</pre>
       </div>
     </section>
@@ -246,6 +249,20 @@ ai-test init agentdojo</pre>
           <p>Schemas &amp; pipeline protocol</p>
           <div class="hub-actions">
             <a class="download-raw" href="contracts/core.md" download>Download raw .md</a>
+          </div>
+        </div>
+        <div class="hub-card" data-md="TESTING.md" role="button" tabindex="0">
+          <h3>Testing</h3>
+          <p>Verify gate + probe profiles</p>
+          <div class="hub-actions">
+            <a class="download-raw" href="TESTING.md" download>Download raw .md</a>
+          </div>
+        </div>
+        <div class="hub-card" data-md="EVIDENCE.md" role="button" tabindex="0">
+          <h3>Evidence</h3>
+          <p>Provenance for harness claims</p>
+          <div class="hub-actions">
+            <a class="download-raw" href="EVIDENCE.md" download>Download raw .md</a>
           </div>
         </div>
       </div>

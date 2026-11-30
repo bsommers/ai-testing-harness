@@ -7,13 +7,21 @@ from pathlib import Path
 from typing import Optional
 
 import typer
+from dotenv import load_dotenv
 from rich.console import Console
 from rich.table import Table
 
 from ai_testing import __version__
-from ai_testing.core.models import PIPELINES, PILLARS, Pillar, PipelineId, RunContext, TargetSpec, ValidationError
+from ai_testing.core.models import PIPELINES, PILLARS, RunContext, TargetSpec, ValidationError
 from ai_testing.core.pipeline import get_pipeline, list_pipelines
-from ai_testing.core.report_io import load_report, save_report
+from ai_testing.core.profiles import PROFILES, resolve_profile
+from ai_testing.core.report_io import (
+    compare_reports,
+    load_report,
+    render_junit,
+    render_markdown,
+    save_report,
+)
 from ai_testing.pipelines.agentdojo.pipeline import agentdojo_installed, init_agentdojo
 from ai_testing.pipelines.owasp.catalog import EXPECTED_AITG_COUNT
 
@@ -30,7 +38,6 @@ def _load_target(target: str) -> TargetSpec:
     path = Path(target)
     if path.exists() and path.suffix == ".json":
         return TargetSpec.model_validate_json(path.read_text(encoding="utf-8"))
-    # URL shortcut
     if target.startswith("http://") or target.startswith("https://"):
         return TargetSpec(name="live", kind="http", base_url=target)
     if target == "stub" or target == "local":
@@ -44,6 +51,7 @@ def _load_target(target: str) -> TargetSpec:
 @app.callback()
 def main_callback() -> None:
     """AI Testing Framework CLI."""
+    load_dotenv()
 
 
 @app.command()
@@ -63,9 +71,19 @@ def doctor() -> None:
     from ai_testing.pipelines.owasp.catalog import all_test_cases
 
     n = len(all_test_cases())
-    table.add_row("owasp catalog", f"{n}/{EXPECTED_AITG_COUNT} tests")
-    table.add_row("agentdojo extra", "installed" if agentdojo_installed() else "not installed (optional)")
-    table.add_row("evals/agentdojo", "yes" if Path("evals/agentdojo/suite_config.json").exists() else "run: ai-test init agentdojo")
+    runnable = sum(1 for c in all_test_cases() if c.runnable)
+    table.add_row("owasp catalog", f"{n}/{EXPECTED_AITG_COUNT} tests ({runnable} runnable)")
+    table.add_row("profiles", ", ".join(sorted(PROFILES)))
+    table.add_row(
+        "agentdojo extra",
+        "installed" if agentdojo_installed() else "not installed (optional)",
+    )
+    table.add_row(
+        "evals/agentdojo",
+        "yes"
+        if Path("evals/agentdojo/suite_config.json").exists()
+        else "run: ai-test init agentdojo",
+    )
     console.print(table)
 
 
@@ -77,13 +95,12 @@ def list_cmd(
     """List pipelines, pillars, and catalogued tests."""
     if pillar is not None and pillar not in PILLARS:
         raise typer.BadParameter(f"pillar must be one of {PILLARS}")
-    pids: list[PipelineId]
     if pipeline is None:
-        pids = list(PIPELINES)  # type: ignore[assignment]
+        pids = list(PIPELINES)
     else:
         if pipeline not in PIPELINES:
             raise typer.BadParameter(f"pipeline must be one of {PIPELINES}")
-        pids = [pipeline]  # type: ignore[list-item]
+        pids = [pipeline]
 
     table = Table(title="Test catalog")
     table.add_column("Pipeline")
@@ -158,9 +175,13 @@ def run(
     target: str = typer.Option("stub", "--target", "-t", help="JSON path | URL | stub"),
     pillar: Optional[str] = typer.Option(None, "--pillar", help="APP | MOD | INF | DAT"),
     test: Optional[list[str]] = typer.Option(None, "--test", help="Test ID (repeatable)"),
+    profile: Optional[str] = typer.Option(
+        None, "--profile", help="smoke | app | security | full"
+    ),
     output_dir: str = typer.Option("output/runs", "--output-dir", "-o"),
     dry_run: bool = typer.Option(False, "--dry-run"),
     repeats: int = typer.Option(1, "--repeats", min=1, max=20),
+    junit: bool = typer.Option(False, "--junit", help="Also write JUnit XML"),
 ) -> None:
     """Run a pipeline against a live or stub target."""
     try:
@@ -168,12 +189,17 @@ def run(
             raise ValidationError(f"must be one of {PILLARS}", field="pillar")
         if pipeline not in PIPELINES:
             raise ValidationError(f"must be one of {PIPELINES}", field="pipeline")
+        test_ids = list(test or [])
+        if profile:
+            if test_ids:
+                raise ValidationError("use --profile or --test, not both", field="profile")
+            test_ids = resolve_profile(profile)
         spec = _load_target(target)
         ctx = RunContext(
             target=spec,
             pipeline=pipeline,  # type: ignore[arg-type]
             pillar=pillar,  # type: ignore[arg-type]
-            test_ids=list(test or []),
+            test_ids=test_ids,
             output_dir=output_dir,
             dry_run=dry_run,
             repeats=repeats,
@@ -181,7 +207,8 @@ def run(
         )
         pipe = get_pipeline(pipeline)
         report = pipe.run(ctx)
-        path = save_report(report, output_dir)
+        formats: tuple[str, ...] = ("json", "md", "junit") if junit else ("json", "md")
+        path = save_report(report, output_dir, formats=formats)
     except ValidationError as exc:
         console.print(f"[red]error[/red] {exc}")
         raise typer.Exit(code=2) from exc
@@ -197,6 +224,9 @@ def run(
         f"skip={report.summary.get('skip', 0)}"
     )
     console.print(f"saved → {path}")
+    console.print(f"       → {path.with_suffix('.md')}")
+    if junit:
+        console.print(f"       → {path.with_name(path.stem + '.junit.xml')}")
     if report.summary.get("fail", 0) or report.summary.get("error", 0):
         raise typer.Exit(code=1)
 
@@ -204,25 +234,78 @@ def run(
 @app.command()
 def report(
     run: str = typer.Argument(..., help="run_id or path to JSON report"),
+    fmt: str = typer.Option(
+        "table", "--format", "-f", help="table | json | md | junit"
+    ),
 ) -> None:
-    """Pretty-print a saved run report."""
+    """Pretty-print or export a saved run report."""
     try:
         rep = load_report(run)
+        if fmt == "table":
+            table = Table(title=f"Report {rep.run_id}")
+            table.add_column("Test")
+            table.add_column("Status")
+            table.add_column("Message")
+            for r in rep.results:
+                color = {
+                    "pass": "green",
+                    "fail": "red",
+                    "error": "red",
+                    "skip": "yellow",
+                }.get(r.status, "white")
+                table.add_row(
+                    r.test_id, f"[{color}]{r.status}[/{color}]", r.message[:80]
+                )
+            console.print(table)
+            console.print(rep.summary)
+        elif fmt == "json":
+            console.print(rep.model_dump_json(indent=2))
+        elif fmt == "md":
+            console.print(render_markdown(rep))
+        elif fmt == "junit":
+            console.print(render_junit(rep))
+        else:
+            raise ValidationError(
+                "format must be table|json|md|junit", field="format"
+            )
     except ValidationError as exc:
         console.print(f"[red]error[/red] {exc}")
         raise typer.Exit(code=2) from exc
-    table = Table(title=f"Report {rep.run_id}")
+
+
+@app.command()
+def compare(
+    before: str = typer.Argument(..., help="Earlier run_id or JSON path"),
+    after: str = typer.Argument(..., help="Later run_id or JSON path"),
+) -> None:
+    """Diff two run reports by test status (flags regressions)."""
+    try:
+        a = load_report(before)
+        b = load_report(after)
+        diff = compare_reports(a, b)
+    except ValidationError as exc:
+        console.print(f"[red]error[/red] {exc}")
+        raise typer.Exit(code=2) from exc
+
+    table = Table(title=f"Compare {diff['before'][:8]}… → {diff['after'][:8]}…")
     table.add_column("Test")
-    table.add_column("Status")
-    table.add_column("Message")
-    for r in rep.results:
-        color = {"pass": "green", "fail": "red", "error": "red", "skip": "yellow"}.get(r.status, "white")
-        table.add_row(r.test_id, f"[{color}]{r.status}[/{color}]", r.message[:80])
-    console.print(table)
-    console.print(rep.summary)
+    table.add_column("Before")
+    table.add_column("After")
+    for row in diff["changed"]:
+        table.add_row(row["test_id"], row["before"], row["after"])
+    if not diff["changed"]:
+        console.print("[green]No status changes[/green]")
+    else:
+        console.print(table)
+    console.print(
+        f"unchanged={diff['unchanged']}  "
+        f"changed={len(diff['changed'])}  "
+        f"regressions={len(diff['regression'])}"
+    )
+    if diff["regression"]:
+        raise typer.Exit(code=1)
 
 
-# Typer object exported as console script target; also allow `python -m`.
 def main() -> None:
     app()
 

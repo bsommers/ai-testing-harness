@@ -64,11 +64,12 @@ class Pipeline(Protocol):
 
 | Command | Behavior |
 |---|---|
-| `ai-test doctor` | Env, extras, paths |
+| `ai-test doctor` | Env, extras, profiles, paths |
 | `ai-test list [--pipeline] [--pillar]` | Catalog |
 | `ai-test init <owasp\|agentdojo> [--force]` | Scaffold configs / evals |
-| `ai-test run --pipeline <id> [--pillar] [--test] --target <path\|url>` | Execute |
-| `ai-test report <run_id\|path>` | Pretty-print saved report |
+| `ai-test run --pipeline <id> [--pillar] [--test\|--profile] --target … [--junit]` | Execute; writes JSON+MD |
+| `ai-test report <run_id\|path> [-f table\|json\|md\|junit]` | View / export |
+| `ai-test compare <before> <after>` | Status diff; exit 1 on regressions |
 
 ## Exclusions (v1)
 

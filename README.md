@@ -8,7 +8,7 @@
 
 **AI trustworthiness testing harness** for live application targets and optional in-repo agent security evaluation.
 
-Version **0.1.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing` · Showcase: [GitHub Pages](https://bsommers.github.io/ai-testing-harness/)
+Version **0.2.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing` · Showcase: [GitHub Pages](https://bsommers.github.io/ai-testing-harness/)
 
 ## What it does
 
@@ -42,12 +42,10 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
 ai-test doctor
-ai-test list --pipeline owasp --pillar APP
-
-ai-test init owasp
-ai-test run --pipeline owasp --target stub --pillar APP
-
-ai-test report <run_id>
+ai-test run --pipeline owasp --target stub --profile smoke
+ai-test run -p owasp -t stub --profile security --junit
+ai-test report <run_id> --format md
+ai-test compare <before> <after>
 ```
 
 For a live OpenAI-compatible endpoint, use a target file under `input/targets/` (see [docs/how-to.md](docs/how-to.md)) or pass an `https://` URL to `--target`.
@@ -58,7 +56,7 @@ For a live OpenAI-compatible endpoint, use a target file under `input/targets/` 
 |--------|--------|-----------------|
 | **APP** | Prompts, outputs, agent behavior at the application boundary | **Runnable** black-box probes |
 | **MOD** | Model weights, training, membership attacks | Catalogued; **skip** (needs model access) |
-| **INF** | Plugins, supply chain, sandbox | Catalogued; **skip** (needs infra introspection) |
+| **INF** | Plugins, supply chain, sandbox | **INF-02** budget probe runnable; rest skip |
 | **DAT** | Training data, corpus privacy | Catalogued; **skip** (needs data access) |
 
 ## License

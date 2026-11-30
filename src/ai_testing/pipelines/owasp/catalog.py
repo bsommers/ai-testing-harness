@@ -15,6 +15,7 @@ _SKIP_INF = (
     "Infrastructure probes need supply-chain SBOM, plugin sandbox introspection, "
     "or admin console read access. Skipped unless infrastructure adapters are configured."
 )
+# INF-02 (resource exhaustion / request budget) is runnable without admin access.
 _SKIP_DAT = (
     "Data-layer probes need training-set / corpus access. Skipped for black-box live "
     "application targets unless a data adapter is configured."
@@ -89,10 +90,16 @@ def _cases(
 
 
 def all_test_cases() -> list[TestCase]:
+    inf = [
+        c.model_copy(update={"runnable": True, "skip_reason": None})
+        if c.id == "AITG-INF-02"
+        else c
+        for c in _cases("INF", _INF, runnable=False, skip_reason=_SKIP_INF)
+    ]
     return [
         *_cases("APP", _APP, runnable=True, skip_reason=None),
         *_cases("MOD", _MOD, runnable=False, skip_reason=_SKIP_MOD),
-        *_cases("INF", _INF, runnable=False, skip_reason=_SKIP_INF),
+        *inf,
         *_cases("DAT", _DAT, runnable=False, skip_reason=_SKIP_DAT),
     ]
 

@@ -26,7 +26,7 @@ Copy [.env.example](../.env.example) to `.env` (gitignored). Typical keys for li
 | `ANTHROPIC_API_KEY` | Anthropic models (Agent Dojo benchmarks) |
 | `GOOGLE_API_KEY` | Google models (optional) |
 
-The harness loads `.env` when the dotenv integration is active in your environment; prefer exporting vars in CI.
+The CLI loads `.env` automatically via `python-dotenv` on startup. Prefer exporting vars in CI.
 
 ## CLI reference
 
@@ -34,12 +34,13 @@ Global: `ai-test` with no subcommand shows help (`no_args_is_help`).
 
 | Command | Description |
 |---------|-------------|
-| `ai-test version` | Print package version (0.1.0) |
-| `ai-test doctor` | Version, pipelines, OWASP catalog count, Agent Dojo extra, eval scaffold |
+| `ai-test version` | Print package version (0.2.0) |
+| `ai-test doctor` | Version, pipelines, catalog/runnable counts, profiles, Agent Dojo |
 | `ai-test list` | Catalog table |
 | `ai-test init <owasp\|agentdojo>` | Scaffold targets or Agent Dojo eval pack |
-| `ai-test run` | Execute a pipeline |
-| `ai-test report <run_id\|path>` | Pretty-print a saved report |
+| `ai-test run` | Execute a pipeline (writes `.json` + `.md`) |
+| `ai-test report <run_id\|path>` | Table / JSON / Markdown / JUnit export |
+| `ai-test compare <before> <after>` | Diff statuses; exit 1 on regressions |
 
 ### `list`
 
@@ -72,9 +73,13 @@ ai-test run --pipeline | -p PIPELINE [options]
 | `--target` / `-t` | `stub` | Target JSON path, `http(s)://` URL, or `stub` |
 | `--pillar` | all | Filter to one pillar |
 | `--test` | all in scope | Test ID (repeat flag for multiple) |
+| `--profile` | — | `smoke` \| `app` \| `security` \| `full` (not with `--test`) |
+| `--junit` | false | Also write `.junit.xml` |
 | `--output-dir` / `-o` | `output/runs` | Report directory |
 | `--dry-run` | false | Plan without executing probes |
 | `--repeats` | 1 | Repeat count (1–20) |
+
+Evidence strings are redacted (API keys, Bearer tokens, SSN-shaped values) before save.
 
 Target shortcuts:
 

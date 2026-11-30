@@ -8,10 +8,10 @@ Short context for coding agents working in this repository.
 pip install -e ".[dev]"
 scripts/verify.sh --quick          # lint, smoke, unit
 ai-test doctor && ai-test list
-ai-test run --pipeline owasp --target stub --pillar APP
+ai-test run --pipeline owasp --target stub --profile smoke
 ```
 
-CLI subcommands (v0.1.0 only): `version`, `doctor`, `list`, `init`, `report`, `run` — flags defined in `src/ai_testing/surfaces/cli.py`. Do not invent flags.
+CLI subcommands (v0.2.0): `version`, `doctor`, `list`, `init`, `run`, `report`, `compare` — flags in `src/ai_testing/surfaces/cli.py`. Profiles: `smoke|app|security|full`. Do not invent flags.
 
 ## Architecture map
 
@@ -27,7 +27,7 @@ CLI subcommands (v0.1.0 only): `version`, `doctor`, `list`, `init`, `report`, `r
 
 ## Pipelines
 
-- `owasp` — 32 AITG tests; only APP runnable against live/stub targets in v0.1.0
+- `owasp` — 32 AITG tests; APP + INF-02 runnable in v0.2.0; others explicit skip
 - `agentdojo` — optional; `ai-test init agentdojo` → `evals/agentdojo/`
 
 ## Constraints

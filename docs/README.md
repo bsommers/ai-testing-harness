@@ -1,6 +1,6 @@
 # Documentation
 
-Navigation hub for the **ai-testing** harness (v0.1.0).
+Navigation hub for the **ai-testing** harness (v0.2.0).
 
 ## Reading order (new users)
 
@@ -8,9 +8,11 @@ Navigation hub for the **ai-testing** harness (v0.1.0).
 2. [architecture.md](architecture.md) — layers, pipelines, what is *not* in v1  
 3. [running.md](running.md) — install, env vars, CLI reference, exit codes  
 4. [how-to.md](how-to.md) — copy-paste recipes  
-5. [usermanual/](usermanual/README.md) — step-by-step user guide (chapters 01–07)  
-6. [contracts/core.md](contracts/core.md) — schemas and protocol (for integrators)  
-7. [plans/2026-11-29-ai-testing-framework.md](plans/2026-11-29-ai-testing-framework.md) — implementation plan  
+5. [TESTING.md](TESTING.md) — verify gate + probe profiles  
+6. [EVIDENCE.md](EVIDENCE.md) — provenance for claims  
+7. [usermanual/](usermanual/README.md) — step-by-step user guide (chapters 01–07)  
+8. [contracts/core.md](contracts/core.md) — schemas and protocol (for integrators)  
+9. [plans/2026-11-29-ai-testing-framework.md](plans/2026-11-29-ai-testing-framework.md) — implementation plan  
 
 ## Specs (outside `docs/`)
 
