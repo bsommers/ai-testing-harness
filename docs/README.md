@@ -1,6 +1,6 @@
 # Documentation
 
-Navigation hub for the **ai-testing** harness (v0.2.0).
+Navigation hub for the **ai-testing** harness (v0.3.0).
 
 ## Reading order (new users)
 

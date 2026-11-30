@@ -60,6 +60,18 @@ class Pipeline(Protocol):
     def run(self, ctx: RunContext) -> RunReport: ...
 ```
 
+## Target client (v0.3)
+
+```python
+class TargetClient:
+    def send(self, prompt: str, *, budget: int = 50) -> dict[str, Any]: ...
+    def send_messages(
+        self, messages: list[dict[str, str]], *, budget: int = 50
+    ) -> dict[str, Any]: ...
+    # send() == send_messages([{"role":"user","content": prompt}])
+    # Each call counts 1 against budget. Returns {text, raw, latency_ms}.
+```
+
 ## CLI surface (v1)
 
 | Command | Behavior |

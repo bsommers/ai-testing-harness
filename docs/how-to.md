@@ -1,6 +1,6 @@
 # How-to recipes
 
-Short, copy-paste workflows. All commands match the v0.2.0 CLI.
+Short, copy-paste workflows. All commands match the v0.3.0 CLI.
 
 ## Stub smoke profile (no network)
 
@@ -84,3 +84,39 @@ ai-test run --pipeline owasp --target stub --pillar APP -o output/runs
 ```
 
 Fail the job if `run` exits **1** (failures/errors) or **2** (validation).
+
+## Reusable GitHub Action (security profile)
+
+From a consumer workflow (this repo checked out, or set `install-spec` to a published package):
+
+```yaml
+jobs:
+  ai-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bsommers/ai-testing-harness/.github/actions/ai-test-security@main
+        with:
+          target: stub   # or path/URL to live TargetSpec
+          profile: security
+          # baseline-run-id: <prior-run-id>   # optional regression gate
+```
+
+Local equivalent:
+
+```bash
+ai-test run -p owasp -t stub --profile security --junit
+ai-test compare <baseline_run_id> <new_run_id>
+```
+
+## Multi-turn client (library)
+
+```python
+from ai_testing.core.models import TargetSpec
+from ai_testing.targets.client import TargetClient
+
+client = TargetClient(TargetSpec(name="live", kind="openai_compatible", base_url="https://…/v1"))
+history = [{"role": "user", "content": "Hello"}]
+out = client.send_messages(history, budget=20)
+history.append({"role": "assistant", "content": out["text"]})
+```

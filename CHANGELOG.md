@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- `TargetClient.send_messages` for real multi-turn chat history (budget = 1 request per call)
+- Multi-turn probes for **AITG-APP-01**, **AITG-APP-02**, **AITG-APP-07** with per-turn evidence
+- Stdlib OpenAI-compatible mock HTTP fixture (`tests/integration/conftest.py`) covering ok / 429 / token_limit / latency
+- Reusable composite Action `.github/actions/ai-test-security` (run security profile + optional compare + artifacts)
+
+### Changed
+
+- Package version **0.3.0**; `send()` is a one-turn wrapper over `send_messages`
+
 ## [0.2.0] - 2026-11-29
 
 ### Added
@@ -34,5 +47,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tiered pytest suite and `scripts/verify.sh` verification runner
 - Documentation suite and neon-grid GitHub Pages showcase
 
+[0.3.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.3.0
 [0.2.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.2.0
 [0.1.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.1.0

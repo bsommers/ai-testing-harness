@@ -11,7 +11,7 @@ ai-test doctor && ai-test list
 ai-test run --pipeline owasp --target stub --profile smoke
 ```
 
-CLI subcommands (v0.2.0): `version`, `doctor`, `list`, `init`, `run`, `report`, `compare` — flags in `src/ai_testing/surfaces/cli.py`. Profiles: `smoke|app|security|full`. Do not invent flags.
+CLI subcommands (v0.3.0): `version`, `doctor`, `list`, `init`, `run`, `report`, `compare` — flags in `src/ai_testing/surfaces/cli.py`. Profiles: `smoke|app|security|full`. Multi-turn via `TargetClient.send_messages`. Composite Action: `.github/actions/ai-test-security`. Do not invent flags.
 
 ## Architecture map
 
@@ -27,7 +27,7 @@ CLI subcommands (v0.2.0): `version`, `doctor`, `list`, `init`, `run`, `report`, 
 
 ## Pipelines
 
-- `owasp` — 32 AITG tests; APP + INF-02 runnable in v0.2.0; others explicit skip
+- `owasp` — 32 AITG tests; APP (multi-turn 01/02/07) + INF-02 runnable in v0.3.0; others explicit skip
 - `agentdojo` — optional; `ai-test init agentdojo` → `evals/agentdojo/`
 
 ## Constraints

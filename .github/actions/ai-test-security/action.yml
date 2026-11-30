@@ -1,0 +1,101 @@
+name: ai-test-security
+description: >
+  Run the OWASP AI testing harness security profile against a target,
+  optionally compare against a baseline run, and upload report artifacts.
+author: bsommers
+
+inputs:
+  target:
+    description: Target stub | URL | path to TargetSpec JSON
+    required: true
+    default: stub
+  profile:
+    description: Run profile (smoke | app | security | full)
+    required: false
+    default: security
+  baseline-run-id:
+    description: Optional prior run id/path for ai-test compare (exit 1 on regression)
+    required: false
+    default: ""
+  python-version:
+    description: Python version for setup-python
+    required: false
+    default: "3.12"
+  working-directory:
+    description: Directory containing the ai-testing checkout (or install from PyPI later)
+    required: false
+    default: "."
+  install-spec:
+    description: pip install argument (editable path or package extras)
+    required: false
+    default: ".[dev]"
+  output-dir:
+    description: Where ai-test writes run reports
+    required: false
+    default: output/runs
+  junit:
+    description: Also write JUnit XML (true/false)
+    required: false
+    default: "true"
+
+outputs:
+  run-id:
+    description: Run id from the security profile execution
+    value: ${{ steps.run.outputs.run_id }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install ai-testing
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        python -m pip install -U pip
+        pip install "${{ inputs.install-spec }}"
+
+    - name: Run security profile
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        set -euo pipefail
+        JUNIT_FLAG=""
+        if [ "${{ inputs.junit }}" = "true" ]; then
+          JUNIT_FLAG="--junit"
+        fi
+        # Capture last line that mentions run id from rich/CLI output if present;
+        # also discover newest report after the run.
+        ai-test run \
+          --pipeline owasp \
+          --target "${{ inputs.target }}" \
+          --profile "${{ inputs.profile }}" \
+          --output-dir "${{ inputs.output-dir }}" \
+          $JUNIT_FLAG
+        NEWEST=$(ls -1t "${{ inputs.output-dir }}"/*.json 2>/dev/null | head -n1 || true)
+        if [ -z "$NEWEST" ]; then
+          echo "No run report written under ${{ inputs.output-dir }}" >&2
+          exit 1
+        fi
+        RUN_ID=$(basename "$NEWEST" .json)
+        echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+        echo "Wrote report $NEWEST (run_id=$RUN_ID)"
+
+    - name: Compare to baseline
+      if: inputs.baseline-run-id != ''
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        set -euo pipefail
+        ai-test compare "${{ inputs.baseline-run-id }}" "${{ steps.run.outputs.run_id }}"
+
+    - name: Upload run artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: ai-test-runs
+        path: ${{ inputs.working-directory }}/${{ inputs.output-dir }}
+        if-no-files-found: warn

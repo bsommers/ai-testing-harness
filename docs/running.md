@@ -34,7 +34,7 @@ Global: `ai-test` with no subcommand shows help (`no_args_is_help`).
 
 | Command | Description |
 |---------|-------------|
-| `ai-test version` | Print package version (0.2.0) |
+| `ai-test version` | Print package version (0.3.0) |
 | `ai-test doctor` | Version, pipelines, catalog/runnable counts, profiles, Agent Dojo |
 | `ai-test list` | Catalog table |
 | `ai-test init <owasp\|agentdojo>` | Scaffold targets or Agent Dojo eval pack |
