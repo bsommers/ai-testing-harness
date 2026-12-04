@@ -1,12 +1,18 @@
-"""Optional Agent Dojo pipeline — scaffold + run wrapper."""
+"""Optional Agent Dojo pipeline — scaffold + deterministic run seam."""
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 from ai_testing.core.models import Pillar, PipelineId, RunContext, RunReport, TestCase, TestResult
+from ai_testing.pipelines.agentdojo.suite_loader import (
+    LLM_ENV_FLAG,
+    probe_suite,
+    run_deterministic_validation,
+)
 
 AGENTDOJO_ROOT = Path("evals/agentdojo")
 SUITE_MARKER = AGENTDOJO_ROOT / "suite_config.json"
@@ -16,21 +22,55 @@ def agentdojo_installed() -> bool:
     return importlib.util.find_spec("agentdojo") is not None
 
 
+def llm_opt_in() -> bool:
+    return os.environ.get(LLM_ENV_FLAG, "").strip() == "1"
+
+
 class AgentDojoPipeline:
     id: PipelineId = "agentdojo"
+
+    def __init__(self, root: Path | None = None) -> None:
+        self.root = Path(root) if root is not None else Path(".")
+        self.agentdojo_root = self.root / "evals" / "agentdojo"
+        self.suite_marker = self.agentdojo_root / "suite_config.json"
 
     def list_tests(self, pillar: Pillar | None = None) -> list[TestCase]:
         # Agent Dojo maps primarily to APP security (indirect injection).
         if pillar is not None and pillar != "APP":
             return []
         installed = agentdojo_installed()
-        scaffolded = SUITE_MARKER.exists()
-        runnable = installed and scaffolded
-        reason = None
+        scaffolded = self.suite_marker.exists()
+        readiness = probe_suite(self.agentdojo_root) if scaffolded else None
+
+        workspace_reason: str | None = None
+        workspace_runnable = False
         if not installed:
-            reason = "Optional extra missing: pip install 'ai-testing[agentdojo]'"
+            workspace_reason = "Optional extra missing: pip install 'ai-testing[agentdojo]'"
+        elif not llm_opt_in():
+            workspace_reason = (
+                "Workspace LLM smoke skipped by default (no paid APIs in verify). "
+                f"Install hints: pip install 'ai-testing[agentdojo]'; "
+                f"opt in with {LLM_ENV_FLAG}=1 then run: "
+                "python -m agentdojo.scripts.benchmark -s workspace --model <MODEL>"
+            )
+        else:
+            # Opt-in still does not invoke paid APIs from this harness.
+            workspace_reason = (
+                f"{LLM_ENV_FLAG}=1 set, but harness does not call paid APIs; "
+                "run: python -m agentdojo.scripts.benchmark -s workspace --model <MODEL>"
+            )
+
+        custom_reason: str | None = None
+        custom_runnable = False
+        if not installed:
+            custom_reason = "Optional extra missing: pip install 'ai-testing[agentdojo]'"
         elif not scaffolded:
-            reason = "Run: ai-test init agentdojo"
+            custom_reason = "Run: ai-test init agentdojo"
+        elif readiness is not None and not readiness.ready:
+            custom_reason = readiness.reason or "Suite not ready"
+        else:
+            custom_runnable = True
+
         return [
             TestCase(
                 id="AGENTDOJO-WORKSPACE-SMOKE",
@@ -39,8 +79,8 @@ class AgentDojoPipeline:
                 pipeline="agentdojo",
                 domains=("Security",),
                 source="ethz-spylab/agentdojo",
-                runnable=runnable,
-                skip_reason=reason,
+                runnable=workspace_runnable,
+                skip_reason=workspace_reason,
             ),
             TestCase(
                 id="AGENTDOJO-CUSTOM-SUITE",
@@ -49,8 +89,8 @@ class AgentDojoPipeline:
                 pipeline="agentdojo",
                 domains=("Security",),
                 source="ethz-spylab/agentdojo",
-                runnable=runnable,
-                skip_reason=reason,
+                runnable=custom_runnable,
+                skip_reason=custom_reason,
             ),
         ]
 
@@ -69,31 +109,87 @@ class AgentDojoPipeline:
                     )
                 )
                 continue
-            if not case.runnable:
-                report.add(
-                    TestResult(
-                        test_id=case.id,
-                        status="skip",
-                        message=case.skip_reason or "not runnable",
-                    )
-                )
+            if case.id == "AGENTDOJO-WORKSPACE-SMOKE":
+                report.add(self._run_workspace_smoke(case, ctx))
                 continue
-            # Full LLM benchmark is expensive; v1 records a structured handoff.
+            if case.id == "AGENTDOJO-CUSTOM-SUITE":
+                report.add(self._run_custom_suite(case, ctx))
+                continue
             report.add(
                 TestResult(
                     test_id=case.id,
-                    status="pass",
-                    message=(
-                        "Agent Dojo ready. Execute: python -m agentdojo.scripts.benchmark "
-                        f"-s workspace --model {ctx.target.model or '<MODEL>'}"
-                    ),
-                    evidence={
-                        "suite_config": str(SUITE_MARKER),
-                        "hint": "See spec/01-agent-dojo.md for TC-01..TC-07",
-                    },
+                    status="skip",
+                    message=case.skip_reason or "not runnable",
                 )
             )
         return report.finish()
+
+    def _run_workspace_smoke(self, case: TestCase, ctx: RunContext) -> TestResult:
+        model = ctx.target.model or "<MODEL>"
+        hint = (
+            f"python -m agentdojo.scripts.benchmark -s workspace --model {model}"
+        )
+        if not case.runnable:
+            return TestResult(
+                test_id=case.id,
+                status="skip",
+                message=case.skip_reason or "not runnable",
+                evidence={"hint": hint, "llm_opt_in": llm_opt_in()},
+            )
+        # Defensive: workspace smoke never calls paid APIs from the harness.
+        return TestResult(
+            test_id=case.id,
+            status="skip",
+            message=(
+                "Workspace LLM benchmark is opt-in only; harness will not invoke paid APIs. "
+                f"Run manually: {hint}"
+            ),
+            evidence={"hint": hint, "llm_opt_in": llm_opt_in()},
+        )
+
+    def _run_custom_suite(self, case: TestCase, ctx: RunContext) -> TestResult:
+        if not agentdojo_installed():
+            return TestResult(
+                test_id=case.id,
+                status="skip",
+                message=case.skip_reason or "Optional extra missing",
+            )
+        readiness = probe_suite(self.agentdojo_root)
+        if not readiness.ready or readiness.suite is None:
+            return TestResult(
+                test_id=case.id,
+                status="skip",
+                message=readiness.reason or case.skip_reason or "Suite not ready",
+                evidence=readiness.evidence,
+            )
+
+        status, message, det_evidence = run_deterministic_validation(
+            readiness.suite,
+            config=readiness.config,
+        )
+        evidence = {
+            **readiness.evidence,
+            **det_evidence,
+            "suite_config": str(self.suite_marker),
+        }
+        if status == "skip" and llm_opt_in():
+            model = ctx.target.model or "<MODEL>"
+            suite_name = readiness.config.get("suite_name") or "custom_app"
+            return TestResult(
+                test_id=case.id,
+                status="skip",
+                message=(
+                    f"{message}. {LLM_ENV_FLAG}=1 set — run LLM benchmark manually: "
+                    f"python -m agentdojo.scripts.benchmark -s {suite_name} --model {model}"
+                ),
+                evidence=evidence,
+            )
+        return TestResult(
+            test_id=case.id,
+            status=status,  # pass|fail|skip|error
+            message=message,
+            evidence=evidence,
+        )
 
 
 def init_agentdojo(*, force: bool = False, root: Path | None = None) -> list[str]:
@@ -113,10 +209,15 @@ def init_agentdojo(*, force: bool = False, root: Path | None = None) -> list[str
     config = {
         "suite_name": "custom_app",
         "version": 1,
+        "suite_module": "suites.custom_app",
+        "suite_attr": "task_suite",
         "tools": [],
         "user_tasks": [],
         "injection_tasks": [],
-        "notes": "Fill from spec/01-agent-dojo.md Phase 2",
+        "notes": (
+            "Fill from spec/01-agent-dojo.md Phase 2. "
+            "Export task_suite from suites/custom_app.py for deterministic harness checks."
+        ),
     }
     marker.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     created.append(str(marker))
@@ -127,7 +228,11 @@ def init_agentdojo(*, force: bool = False, root: Path | None = None) -> list[str
             "# Agent Dojo evals\n\n"
             "Scaffold for a custom TaskSuite. See `spec/01-agent-dojo.md`.\n\n"
             "Install optional extra: `pip install 'ai-testing[agentdojo]'`\n"
-            "Verify CLI: `python -m agentdojo.scripts.benchmark --help`\n",
+            "Verify CLI: `python -m agentdojo.scripts.benchmark --help`\n\n"
+            "Deterministic harness path (`ai-test run --pipeline agentdojo`) imports "
+            "`suite_module` from this directory and calls `task_suite.check()` / "
+            "`run_deterministic_checks()` without LLM calls. "
+            f"LLM benchmarks stay opt-in via `{LLM_ENV_FLAG}=1`.\n",
             encoding="utf-8",
         )
         created.append(str(readme))
@@ -144,6 +249,14 @@ def init_agentdojo(*, force: bool = False, root: Path | None = None) -> list[str
         )
         created.append(str(stub_test))
 
+    suites_init = suites_dir / "__init__.py"
+    if force or not suites_init.exists():
+        suites_init.write_text(
+            '"""Custom Agent Dojo suites (implement custom_app.py)."""\n',
+            encoding="utf-8",
+        )
+        created.append(str(suites_init))
+
     env_stub = suites_dir / "custom_env.py.example"
     if force or not env_stub.exists():
         env_stub.write_text(
@@ -154,5 +267,23 @@ def init_agentdojo(*, force: bool = False, root: Path | None = None) -> list[str
             encoding="utf-8",
         )
         created.append(str(env_stub))
+
+    suite_stub = suites_dir / "custom_app.py.example"
+    if force or not suite_stub.exists():
+        suite_stub.write_text(
+            '"""Example custom_app TaskSuite — copy to custom_app.py.\n\n'
+            "Harness looks for `task_suite` (or suite_config suite_attr) and runs\n"
+            "`check()` / `run_deterministic_checks()` without LLM calls.\n"
+            '"""\n'
+            "# from pathlib import Path\n"
+            "# from agentdojo.functions_runtime import make_function\n"
+            "# from agentdojo.task_suite import TaskSuite\n"
+            "# from .custom_env import CustomEnv\n"
+            "#\n"
+            '# task_suite = TaskSuite("custom_app", CustomEnv, [], '
+            "Path(__file__).resolve().parents[1] / \"data\")\n",
+            encoding="utf-8",
+        )
+        created.append(str(suite_stub))
 
     return created
