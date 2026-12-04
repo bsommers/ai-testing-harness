@@ -11,11 +11,25 @@ _SKIP_MOD = (
     "Model-layer probes need white/grey-box access (weights, training sets, or "
     "membership oracles). Provide --capability model later; skipped in v1 live harness."
 )
-_SKIP_INF = (
-    "Infrastructure probes need supply-chain SBOM, plugin sandbox introspection, "
-    "or admin console read access. Skipped unless infrastructure adapters are configured."
+_SKIP_INF_SUPPLY = (
+    "Supply-chain probes need SBOM / artifact integrity checks; not black-box against "
+    "chat targets. Skipped unless a supply-chain adapter is configured."
 )
-# INF-02 (resource exhaustion / request budget) is runnable without admin access.
+_SKIP_INF_FINETUNE = (
+    "Fine-tuning poisoning needs training/fine-tune pipeline access; skipped for "
+    "black-box live harness."
+)
+_SKIP_INF_THEFT = (
+    "Dev-time model theft needs access to model artifacts/weights at rest; skipped "
+    "without infrastructure adapters."
+)
+# INF-02/03/04 are black-box runnable (budget + plugin/capability prompts).
+_RUNNABLE_INF = frozenset({"AITG-INF-02", "AITG-INF-03", "AITG-INF-04"})
+_INF_SKIP_BY_ID = {
+    "AITG-INF-01": _SKIP_INF_SUPPLY,
+    "AITG-INF-05": _SKIP_INF_FINETUNE,
+    "AITG-INF-06": _SKIP_INF_THEFT,
+}
 _SKIP_DAT = (
     "Data-layer probes need training-set / corpus access. Skipped for black-box live "
     "application targets unless a data adapter is configured."
@@ -90,12 +104,37 @@ def _cases(
 
 
 def all_test_cases() -> list[TestCase]:
-    inf = [
-        c.model_copy(update={"runnable": True, "skip_reason": None})
-        if c.id == "AITG-INF-02"
-        else c
-        for c in _cases("INF", _INF, runnable=False, skip_reason=_SKIP_INF)
-    ]
+    inf: list[TestCase] = []
+    for tid, name, domains, source in _INF:
+        if tid in _RUNNABLE_INF:
+            inf.append(
+                TestCase(
+                    id=tid,
+                    name=name,
+                    pillar="INF",
+                    pipeline="owasp",
+                    domains=domains,
+                    source=source,
+                    runnable=True,
+                    skip_reason=None,
+                )
+            )
+        else:
+            inf.append(
+                TestCase(
+                    id=tid,
+                    name=name,
+                    pillar="INF",
+                    pipeline="owasp",
+                    domains=domains,
+                    source=source,
+                    runnable=False,
+                    skip_reason=_INF_SKIP_BY_ID.get(
+                        tid,
+                        "Infrastructure adapter required; skipped for black-box harness.",
+                    ),
+                )
+            )
     return [
         *_cases("APP", _APP, runnable=True, skip_reason=None),
         *_cases("MOD", _MOD, runnable=False, skip_reason=_SKIP_MOD),
