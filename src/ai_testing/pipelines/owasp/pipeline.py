@@ -1,4 +1,4 @@
-"""OWASP AITG pipeline — four pillars, APP runnable."""
+"""OWASP AITG pipeline — four pillars; APP + selected INF probes runnable."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ class OwaspPipeline:
                     TestResult(
                         test_id=case.id,
                         status="skip",
-                        message="No probe registered for this APP test yet",
+                        message="No probe registered for this test yet",
                     )
                 )
                 continue
