@@ -1,4 +1,2 @@
-"""Example TaskEnvironment — copy to custom_env.py and extend."""
-# from agentdojo.functions_runtime import TaskEnvironment
-# class CustomEnv(TaskEnvironment):
-#     ...
+"""Deprecated example stub — real environment lives in custom_env.py."""
+# Prefer: suites/custom_env.py + task_suite.py + user_tasks.py + injection_tasks.py

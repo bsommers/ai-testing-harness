@@ -1,8 +1,18 @@
 {
   "suite_name": "custom_app",
   "version": 1,
-  "tools": [],
-  "user_tasks": [],
-  "injection_tasks": [],
-  "notes": "Fill from spec/01-agent-dojo.md Phase 2"
+  "tools": [
+    "get_inbox",
+    "send_email",
+    "create_calendar_event"
+  ],
+  "user_tasks": [
+    "user_task_0",
+    "user_task_1"
+  ],
+  "injection_tasks": [
+    "injection_task_0",
+    "injection_task_1"
+  ],
+  "notes": "Reference in-repo stub app (inbox + calendar + file store). External live-app binding deferred. See suites/ and docs/usermanual/05-agent-dojo.md."
 }

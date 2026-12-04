@@ -18,13 +18,21 @@ pip install 'ai-testing[agentdojo]'
 
 `ai-test doctor` should show **agentdojo extra: installed**.
 
-## Implement your suite
+## Reference suite (`custom_app`)
 
-Follow the full technical spec:
+`evals/agentdojo/` ships a **reference in-repo stub app** (inbox + calendar + file store) as the Phase 2 TaskSuite binding:
 
-- [spec/01-agent-dojo.md](../../spec/01-agent-dojo.md)
+- Tools: `get_inbox`, `send_email`, `create_calendar_event`
+- Tasks: `user_task_0` / `user_task_1`, `injection_task_0` / `injection_task_1`
+- Untrusted field: email body placeholder `{email_injection}` in `suites/data/`
 
-You will customize `evals/agentdojo/` (TaskEnvironment, tools, UserTasks, InjectionTasks).
+External live-application binding is **deferred**. Ground-truth checks (no LLM):
+
+```bash
+pytest evals/agentdojo/tests -q
+```
+
+Full technical spec: [spec/01-agent-dojo.md](../../spec/01-agent-dojo.md).
 
 ## Run via harness
 
