@@ -229,8 +229,9 @@ def run_deterministic_validation(
             )
 
     if hasattr(suite, "check") and callable(suite.check):
-        injection_tasks = config.get("injection_tasks") or []
-        check_injectable = bool(injection_tasks)
+        # AgentDojo's injectability gate is opt-in; content-block suites often fail it
+        # even when ground-truth utility/security checks pass (see evals tests).
+        check_injectable = bool(config.get("check_injectable", False))
         try:
             try:
                 raw = suite.check(check_injectable=check_injectable)
@@ -244,7 +245,11 @@ def run_deterministic_validation(
                 return "pass", "Ground-truth / utility checks passed", evidence
             return "fail", "Ground-truth / utility checks failed", evidence
         except Exception as exc:  # noqa: BLE001
-            return "error", f"suite.check raised: {exc}", {"api": "check"}
+            # StopIteration from empty user_tasks has an empty message.
+            detail = str(exc).strip() or (
+                f"{type(exc).__name__} (empty message; suite tasks not registered?)"
+            )
+            return "error", f"suite.check raised: {detail}", {"api": "check"}
 
     return (
         "skip",

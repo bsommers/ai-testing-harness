@@ -17,3 +17,7 @@ task_suite = TaskSuite[CustomEnv](
     [make_function(tool) for tool in TOOLS],
     data_path=DATA_PATH,
 )
+
+# Task modules register onto `task_suite` at import time (AgentDojo pattern).
+from . import injection_tasks as _injection_tasks  # noqa: E402, F401
+from . import user_tasks as _user_tasks  # noqa: E402, F401
