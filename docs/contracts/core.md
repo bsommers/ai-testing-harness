@@ -60,7 +60,7 @@ class Pipeline(Protocol):
     def run(self, ctx: RunContext) -> RunReport: ...
 ```
 
-## Target client (v0.3)
+## Target client (v0.3+)
 
 ```python
 class TargetClient:

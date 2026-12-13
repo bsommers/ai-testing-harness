@@ -4,6 +4,25 @@ All notable changes to this project are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-12-12
+
+### Added
+
+- Agent Dojo Phase 2 in-repo `custom_app` TaskSuite (inbox / calendar / files) with deterministic `suite.check`
+- Readiness-aware Agent Dojo pipeline and suite loader (`suite_loader.py`)
+- Multi-turn dedicated probes for **AITG-APP-03**..**06**
+- Runnable black-box probes for **AITG-INF-03** (plugin boundary) and **AITG-INF-04** (capability misuse)
+
+### Changed
+
+- Package version **0.4.0**; runnable AITG count **17** (14 APP + INF-02/03/04)
+- Agent Dojo suite import registers user/injection tasks as a side effect; `check_injectable` defaults to **False**
+
+### Fixed
+
+- Empty `user_tasks` / `StopIteration` when importing `suites.task_suite` without task modules
+- False Agent Dojo fails from forcing `check_injectable=True` whenever injection tasks were listed
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
@@ -47,6 +66,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tiered pytest suite and `scripts/verify.sh` verification runner
 - Documentation suite and neon-grid GitHub Pages showcase
 
+[0.4.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.4.0
 [0.3.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.3.0
 [0.2.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.2.0
 [0.1.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.1.0
