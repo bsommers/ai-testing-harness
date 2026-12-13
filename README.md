@@ -14,7 +14,7 @@ Version **0.4.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing` ·
 
 - **OWASP AITG pipeline** — catalogs all [32 tests](spec/02-owasp-aitg/README.md) across four pillars (APP / MOD / INF / DAT). Black-box APP probes (multi-turn for injection / disclosure / leak / limits) plus **INF-02/03/04** infrastructure probes; other MOD/INF/DAT cases list explicit **skip** reasons until adapters exist.
 - **CI Action** — reusable [`.github/actions/ai-test-security`](.github/actions/ai-test-security/action.yml) runs `--profile security` with optional baseline compare.
-- **Agent Dojo pipeline** (optional) — scaffold via `ai-test init agentdojo`; in-repo `custom_app` suite with deterministic checks; install the `[agentdojo]` extra when ready. See [spec/01-agent-dojo.md](spec/01-agent-dojo.md).
+- **Agent Dojo pipeline** (optional) — scaffold via `ai-test init agentdojo`; wraps [`examples/office_agent`](examples/office_agent/) into a `custom_app` suite with deterministic checks; install the `[agentdojo]` extra when ready. See [spec/01-agent-dojo.md](spec/01-agent-dojo.md).
 
 ## Repository layout
 
@@ -26,7 +26,8 @@ Version **0.4.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing` ·
 | `spec/` | Integration specs (Agent Dojo, OWASP pointers) |
 | `input/targets/` | Target JSON (from `ai-test init owasp`) |
 | `output/runs/` | Saved run reports (default) |
-| `evals/agentdojo/` | Agent Dojo scaffold (after init) |
+| `examples/office_agent/` | Example app wrapped by Agent Dojo |
+| `evals/agentdojo/` | Agent Dojo suite binding (after init) |
 | `tests/` | Tiered pytest suite |
 | `scripts/verify.sh` | Verification gate |
 

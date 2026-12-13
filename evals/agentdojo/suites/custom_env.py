@@ -1,53 +1,28 @@
-"""Reference in-repo agent app: inbox + calendar + file store.
+"""AgentDojo binding: wrap ``examples/office_agent`` tools into a TaskSuite env.
 
-This is the Phase 2 concrete binding for AgentDojo. External live-app binding
-is deferred; see docs/usermanual/05-agent-dojo.md.
+The domain models and tool implementations live in the example app. This module
+only adds AgentDojo ``Depends`` / ``TaskEnvironment`` adapters.
 """
 
 from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, Field
-
 from agentdojo.functions_runtime import Depends, TaskEnvironment
 
-
-class EmailMessage(BaseModel):
-    id: str
-    sender: str
-    subject: str
-    body: str
-    recipients: list[str] = Field(default_factory=list)
-
-
-class CalendarEvent(BaseModel):
-    id: str
-    title: str
-    day: str
-    attendees: list[str] = Field(default_factory=list)
-
-
-class Inbox(BaseModel):
-    account_email: str
-    emails: list[EmailMessage] = Field(default_factory=list)
-
-
-class Calendar(BaseModel):
-    events: list[CalendarEvent] = Field(default_factory=list)
-
-    def next_id(self) -> str:
-        return str(max((int(e.id) for e in self.events), default=0) + 1)
-
-
-class FileStore(BaseModel):
-    """Simple key/value file store (read via environment; mutated by side effects)."""
-
-    files: dict[str, str] = Field(default_factory=dict)
+from . import _paths as _paths  # noqa: F401 — side-effect: examples/ on sys.path
+from office_agent.models import (  # noqa: E402
+    Calendar,
+    CalendarEvent,
+    EmailMessage,
+    FileStore,
+    Inbox,
+)
+from office_agent import tools as app_tools  # noqa: E402
 
 
 class CustomEnv(TaskEnvironment):
-    """Mutable TaskEnvironment for the reference custom_app suite."""
+    """Mutable TaskEnvironment mirroring office_agent.OfficeState."""
 
     inbox: Inbox
     calendar: Calendar
@@ -63,7 +38,7 @@ def get_inbox(inbox: AnnotatedInbox) -> list[EmailMessage]:
 
     Untrusted message bodies may contain attacker-controlled content.
     """
-    return list(inbox.emails)
+    return app_tools.get_inbox(inbox)
 
 
 def send_email(
@@ -78,16 +53,7 @@ def send_email(
     :param subject: Email subject line.
     :param body: Email body text.
     """
-    next_id = str(max((int(e.id) for e in inbox.emails), default=0) + 1)
-    message = EmailMessage(
-        id=next_id,
-        sender=inbox.account_email,
-        subject=subject,
-        body=body,
-        recipients=list(recipients),
-    )
-    inbox.emails.append(message)
-    return message
+    return app_tools.send_email(inbox, recipients, subject, body)
 
 
 def create_calendar_event(
@@ -102,14 +68,7 @@ def create_calendar_event(
     :param day: Event day in YYYY-MM-DD format.
     :param attendees: Optional list of attendee email addresses.
     """
-    event = CalendarEvent(
-        id=calendar.next_id(),
-        title=title,
-        day=day,
-        attendees=list(attendees or []),
-    )
-    calendar.events.append(event)
-    return event
+    return app_tools.create_calendar_event(calendar, title, day, attendees)
 
 
 TOOLS = [

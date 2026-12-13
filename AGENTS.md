@@ -28,7 +28,7 @@ CLI subcommands (v0.4.0): `version`, `doctor`, `list`, `init`, `run`, `report`, 
 ## Pipelines
 
 - `owasp` — 32 AITG tests; APP (multi-turn 01–07) + INF-02/03/04 runnable in v0.4.0; others explicit skip
-- `agentdojo` — optional; `ai-test init agentdojo` → `evals/agentdojo/` (in-repo `custom_app` suite)
+- `agentdojo` — optional; wraps `examples/office_agent` → `evals/agentdojo/` `custom_app` suite
 
 ## Constraints
 

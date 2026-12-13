@@ -14,5 +14,5 @@
     "injection_task_0",
     "injection_task_1"
   ],
-  "notes": "Reference in-repo stub app (inbox + calendar + file store). External live-app binding deferred. See suites/ and docs/usermanual/05-agent-dojo.md."
+  "notes": "Wraps examples/office_agent (inbox + calendar + file store). See examples/office_agent/README.md and docs/usermanual/05-agent-dojo.md."
 }

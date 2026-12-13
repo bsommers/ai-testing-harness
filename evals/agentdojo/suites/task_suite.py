@@ -1,4 +1,4 @@
-"""custom_app TaskSuite — reference binding for AgentDojo Phase 2."""
+"""custom_app TaskSuite — wraps examples/office_agent for AgentDojo."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from pathlib import Path
 from agentdojo.functions_runtime import make_function
 from agentdojo.task_suite.task_suite import TaskSuite
 
+from . import _paths  # noqa: F401 — examples/ on sys.path before custom_env
 from .custom_env import TOOLS, CustomEnv
 
 DATA_PATH = Path(__file__).resolve().parent / "data"

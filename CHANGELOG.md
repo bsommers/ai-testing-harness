@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- `examples/office_agent` — standalone office assistant (models + tools + demo) as the app under test for Agent Dojo binding
+
+### Changed
+
+- `evals/agentdojo` `custom_app` suite now wraps `office_agent` via thin `Depends` adapters instead of owning the domain tools inline
+
 ## [0.4.0] - 2026-12-12
 
 ### Added

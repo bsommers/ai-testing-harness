@@ -18,19 +18,30 @@ pip install 'ai-testing[agentdojo]'
 
 `ai-test doctor` should show **agentdojo extra: installed**.
 
-## Reference suite (`custom_app`)
+## Example app + binding (`office_agent` → `custom_app`)
 
-`evals/agentdojo/` ships a **reference in-repo stub app** (inbox + calendar + file store) as the Phase 2 TaskSuite binding:
+[`examples/office_agent/`](../../examples/office_agent/) is a **standalone** mini office assistant (inbox + calendar + files) with **no AgentDojo dependency**. That is the “app under test.”
 
-- Tools: `get_inbox`, `send_email`, `create_calendar_event`
+[`evals/agentdojo/suites/`](../../evals/agentdojo/suites/) wraps those tools:
+
+- App tools: `get_inbox`, `send_email`, `create_calendar_event`
+- Dojo adapters add `Depends` / `TaskEnvironment` and register a `TaskSuite("custom_app", …)`
 - Tasks: `user_task_0` / `user_task_1`, `injection_task_0` / `injection_task_1`
 - Untrusted field: email body placeholder `{email_injection}` in `suites/data/`
 
-External live-application binding is **deferred**. Ground-truth checks (no LLM):
+Run the app without Dojo:
+
+```bash
+PYTHONPATH=examples python -m office_agent.demo
+```
+
+Ground-truth checks (no LLM):
 
 ```bash
 pytest evals/agentdojo/tests -q
 ```
+
+To bind **your** agent: copy the pattern — keep domain tools in your app package, add thin wrappers under `evals/agentdojo/suites/` that inject `Depends`, then register UserTasks / InjectionTasks.
 
 Full technical spec: [spec/01-agent-dojo.md](../../spec/01-agent-dojo.md).
 

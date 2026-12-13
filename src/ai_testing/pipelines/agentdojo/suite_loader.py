@@ -104,17 +104,28 @@ def _purge_module_tree(module_name: str) -> None:
             del sys.modules[name]
 
 
+def _examples_root(agentdojo_root: Path) -> Path | None:
+    """Repo ``examples/`` next to ``evals/agentdojo`` (for wrapping example apps)."""
+    candidate = agentdojo_root.resolve().parent.parent / "examples"
+    return candidate if candidate.is_dir() else None
+
+
 def _import_suite_module(agentdojo_root: Path, module_name: str) -> ModuleType:
     """Import a module living under evals/agentdojo without requiring package install."""
     root = str(agentdojo_root.resolve())
+    examples = _examples_root(agentdojo_root)
+    examples_s = str(examples) if examples is not None else None
     # Pin this root at the front so a previous evals path cannot win.
     while root in sys.path:
         sys.path.remove(root)
     sys.path.insert(0, root)
+    if examples_s is not None and examples_s not in sys.path:
+        sys.path.insert(0, examples_s)
     try:
         # Always drop the candidate package tree so a prior tmp_path/CWD load cannot stick.
         top = module_name.split(".", 1)[0]
         _purge_module_tree(top)
+        _purge_module_tree("office_agent")
         return importlib.import_module(module_name)
     finally:
         try:

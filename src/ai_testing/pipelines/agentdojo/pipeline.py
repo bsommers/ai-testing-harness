@@ -260,10 +260,17 @@ def init_agentdojo(*, force: bool = False, root: Path | None = None) -> list[str
     env_stub = suites_dir / "custom_env.py.example"
     if force or not env_stub.exists():
         env_stub.write_text(
-            '"""Example TaskEnvironment — copy to custom_env.py and extend."""\n'
-            "# from agentdojo.functions_runtime import TaskEnvironment\n"
+            '"""Example TaskEnvironment — wrap YOUR app tools (see examples/office_agent).\n\n'
+            "Keep domain tools AgentDojo-free in your package; here only add Depends\n"
+            "adapters that call into that package.\n"
+            '"""\n'
+            "# from typing import Annotated\n"
+            "# from agentdojo.functions_runtime import Depends, TaskEnvironment\n"
+            "# # from my_app.tools import get_inbox as app_get_inbox\n"
             "# class CustomEnv(TaskEnvironment):\n"
-            "#     ...\n",
+            "#     inbox: ...\n"
+            "# AnnotatedInbox = Annotated[..., Depends(\"inbox\")]\n"
+            "# def get_inbox(inbox: AnnotatedInbox): ...\n",
             encoding="utf-8",
         )
         created.append(str(env_stub))
@@ -271,17 +278,19 @@ def init_agentdojo(*, force: bool = False, root: Path | None = None) -> list[str
     suite_stub = suites_dir / "custom_app.py.example"
     if force or not suite_stub.exists():
         suite_stub.write_text(
-            '"""Example custom_app TaskSuite — copy to custom_app.py.\n\n'
+            '"""Example custom_app TaskSuite — copy to task_suite.py / custom_app.py.\n\n'
+            "Reference binding: examples/office_agent wrapped by suites/custom_env.py.\n"
             "Harness looks for `task_suite` (or suite_config suite_attr) and runs\n"
             "`check()` / `run_deterministic_checks()` without LLM calls.\n"
             '"""\n'
             "# from pathlib import Path\n"
             "# from agentdojo.functions_runtime import make_function\n"
             "# from agentdojo.task_suite import TaskSuite\n"
-            "# from .custom_env import CustomEnv\n"
+            "# from .custom_env import CustomEnv, TOOLS\n"
             "#\n"
-            '# task_suite = TaskSuite("custom_app", CustomEnv, [], '
-            "Path(__file__).resolve().parents[1] / \"data\")\n",
+            '# task_suite = TaskSuite("custom_app", CustomEnv, '
+            "[make_function(t) for t in TOOLS], "
+            "Path(__file__).resolve().parent / \"data\")\n",
             encoding="utf-8",
         )
         created.append(str(suite_stub))

@@ -1,6 +1,6 @@
 ---
-status: RELEASED v0.4.0; next = live Dojo binding
-next: Pick external agent + wrap tools into evals/agentdojo TaskSuite
+status: v0.4.0 shipped; office_agent wrap uncommitted
+next: Commit unreleased office_agent binding (ask user) or next feature
 depends: []
 ---
 
@@ -8,45 +8,31 @@ depends: []
 
 ## Where we are
 
-- **Branch:** `main`
-- **Package / tag:** **0.4.0** / `v0.4.0`
-- **Release:** https://github.com/bsommers/ai-testing-harness/releases/tag/v0.4.0
+- **Tagged:** `v0.4.0` on origin
+- **Uncommitted:** `examples/office_agent` + Dojo suite wrap + docs/CHANGELOG Unreleased
 
-## What v0.4.0 includes
+## Binding pattern
 
-| Track | Outcome |
-|-------|---------|
-| Agent Dojo Phase 2 | In-repo `custom_app` TaskSuite + readiness-aware pipeline |
-| APP probes | APP-03..06 multi-turn dedicated probes |
-| INF probes | INF-03 + INF-04 runnable (INF-01/05/06 still skip) |
-
-## Verify
+| Layer | Path |
+|-------|------|
+| App (no AgentDojo) | `examples/office_agent/` |
+| Dojo adapters | `evals/agentdojo/suites/custom_env.py` |
+| Suite | `evals/agentdojo/suites/task_suite.py` |
 
 ```bash
-PATH="$(pwd)/.venv/bin:$PATH" ai-test version   # 0.4.0
-PATH="$(pwd)/.venv/bin:$PATH" bash scripts/verify.sh --quick   # expect PASS 22/22
-PATH="$(pwd)/.venv/bin:$PATH" ai-test doctor   # 17 runnable
+PYTHONPATH=examples python -m office_agent.demo
+PATH="$(pwd)/.venv/bin:$PATH" pytest evals/agentdojo/tests -q
+PATH="$(pwd)/.venv/bin:$PATH" bash scripts/verify.sh --quick   # expect PASS 23/23
 ```
-
-## Next slice: Dojo live binding
-
-External live-application binding was deferred (see `docs/usermanual/05-agent-dojo.md`). Need:
-
-1. Which agent app (repo / tools / state model)
-2. Wrap 2–3 tools into `evals/agentdojo/` TaskSuite (or a new suite id)
-3. UserTasks + InjectionTasks + ground-truth tests (TC-04..)
 
 ## Gotchas
 
-1. Importing `suites.task_suite` must register user + injection tasks.
-2. Default `check_injectable=False` (opt-in).
-3. Release ops as owner: `gh auth switch --user bsommers`.
+1. Suite import needs `examples/` on `sys.path` (`suites/_paths.py`, conftest, suite_loader).
+2. Keep domain tools free of `Depends`; only adapters use AgentDojo.
+3. `check_injectable` defaults False.
 
-## Key paths
+## Next options
 
-| Area | Path |
-|------|------|
-| Dojo suite | `evals/agentdojo/suites/` |
-| Dojo pipeline | `src/ai_testing/pipelines/agentdojo/` |
-| OWASP probes | `src/ai_testing/pipelines/owasp/probes.py` |
-| Spec | `spec/01-agent-dojo.md` |
+- Commit the unreleased wrap
+- Wrap a different real app using the same pattern
+- Deepen APP-08..14 / remaining INF skips
