@@ -35,3 +35,11 @@ pytest evals/agentdojo/tests -q
 ```
 
 Ground-truth utility/security checks mutate the wrapped environment only.
+
+## LLM readiness (opt-in, no paid calls)
+
+```bash
+AI_TEST_AGENTDOJO_LLM=1 ai-test run --pipeline agentdojo --target stub
+```
+
+`AGENTDOJO-WORKSPACE-SMOKE` passes when the AgentDojo benchmark module imports. Full paid benchmarks remain manual (`python -m agentdojo.scripts.benchmark …`).

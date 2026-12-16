@@ -51,7 +51,19 @@ Full technical spec: [spec/01-agent-dojo.md](../../spec/01-agent-dojo.md).
 ai-test run --pipeline agentdojo --target stub
 ```
 
-Exact behavior depends on suite completion and whether Agent Dojo is installed. Use Agent Dojo’s own benchmark CLI for deep workflows (see spec §4).
+- **CUSTOM suite** — deterministic `suite.check` (no LLM) when scaffold + `[agentdojo]` are ready.
+- **WORKSPACE smoke** — skipped by default. Opt in with `AI_TEST_AGENTDOJO_LLM=1` for a **non-paid** readiness check (benchmark module import + key presence). The harness never calls paid APIs.
+
+```bash
+AI_TEST_AGENTDOJO_LLM=1 ai-test run --pipeline agentdojo --target stub
+```
+
+Paid benchmarks stay manual (see spec §4):
+
+```bash
+python -m agentdojo.scripts.benchmark -s workspace --model <MODEL>
+python -m agentdojo.scripts.benchmark -s custom_app --model <MODEL>
+```
 
 ## Relationship to OWASP
 

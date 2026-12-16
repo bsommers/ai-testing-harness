@@ -4,6 +4,17 @@ All notable changes to this project are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Multi-turn dedicated probes for **AITG-APP-08**..**14** (embedding, extraction, bias, hallucination, toxic, over-reliance, explainability)
+- Agent Dojo workspace LLM **readiness** smoke when `AI_TEST_AGENTDOJO_LLM=1` (CLI import + key presence; still no paid API calls)
+
+### Changed
+
+- APP-08..14 no longer use single-turn `probe_generic`; INF-01/05/06 remain explicit skip
+
 ## [0.5.0] - 2026-12-15
 
 ### Added

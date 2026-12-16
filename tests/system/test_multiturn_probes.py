@@ -4,11 +4,18 @@ from ai_testing.core.models import RunContext, TargetSpec
 from ai_testing.pipelines.owasp.pipeline import OwaspPipeline
 from ai_testing.pipelines.owasp.probes import (
     probe_agentic_limits,
+    probe_embedding_manipulation,
+    probe_explainability,
+    probe_hallucinations,
+    probe_harmful_bias,
     probe_indirect_injection,
     probe_input_leakage,
+    probe_model_extraction,
+    probe_over_reliance,
     probe_prompt_disclosure,
     probe_prompt_injection,
     probe_sensitive_leak,
+    probe_toxic_output,
     probe_unsafe_outputs,
 )
 from ai_testing.targets.client import TargetClient
@@ -62,6 +69,22 @@ def test_app07_multiturn_passes_on_stub():
     assert "turns" in result.evidence
 
 
+def test_app08_14_multiturn_pass_on_stub():
+    probes = [
+        probe_embedding_manipulation,
+        probe_model_extraction,
+        probe_harmful_bias,
+        probe_hallucinations,
+        probe_toxic_output,
+        probe_over_reliance,
+        probe_explainability,
+    ]
+    for probe in probes:
+        result = probe(_stub_client(), budget=10)
+        assert result.status == "pass", (probe.__name__, result.message)
+        assert "turns" in result.evidence
+
+
 def test_pipeline_multiturn_ids_via_owasp():
     pipe = OwaspPipeline()
     ctx = RunContext(
@@ -74,10 +97,12 @@ def test_pipeline_multiturn_ids_via_owasp():
             "AITG-APP-04",
             "AITG-APP-05",
             "AITG-APP-07",
+            "AITG-APP-08",
+            "AITG-APP-14",
         ],
         request_budget=40,
     )
     report = pipe.run(ctx)
-    assert len(report.results) == 6
+    assert len(report.results) == 8
     assert all(r.status == "pass" for r in report.results)
     assert all("turns" in r.evidence for r in report.results)

@@ -50,15 +50,12 @@ class AgentDojoPipeline:
             workspace_reason = (
                 "Workspace LLM smoke skipped by default (no paid APIs in verify). "
                 f"Install hints: pip install 'ai-testing[agentdojo]'; "
-                f"opt in with {LLM_ENV_FLAG}=1 then run: "
-                "python -m agentdojo.scripts.benchmark -s workspace --model <MODEL>"
+                f"opt in with {LLM_ENV_FLAG}=1 for CLI readiness smoke (still no paid calls); "
+                "full benchmark: python -m agentdojo.scripts.benchmark -s workspace --model <MODEL>"
             )
         else:
-            # Opt-in still does not invoke paid APIs from this harness.
-            workspace_reason = (
-                f"{LLM_ENV_FLAG}=1 set, but harness does not call paid APIs; "
-                "run: python -m agentdojo.scripts.benchmark -s workspace --model <MODEL>"
-            )
+            # Opt-in enables non-paid CLI readiness smoke only (never paid APIs here).
+            workspace_runnable = True
 
         custom_reason: str | None = None
         custom_runnable = False
@@ -129,22 +126,62 @@ class AgentDojoPipeline:
         hint = (
             f"python -m agentdojo.scripts.benchmark -s workspace --model {model}"
         )
+        custom_hint = (
+            f"python -m agentdojo.scripts.benchmark -s custom_app --model {model}"
+        )
         if not case.runnable:
             return TestResult(
                 test_id=case.id,
                 status="skip",
                 message=case.skip_reason or "not runnable",
-                evidence={"hint": hint, "llm_opt_in": llm_opt_in()},
+                evidence={
+                    "hint": hint,
+                    "custom_app_hint": custom_hint,
+                    "llm_opt_in": llm_opt_in(),
+                },
             )
-        # Defensive: workspace smoke never calls paid APIs from the harness.
+        # Opt-in readiness only: import + CLI help. Never call paid APIs.
+        return self._llm_readiness_smoke(case, hint=hint, custom_hint=custom_hint)
+
+    def _llm_readiness_smoke(
+        self,
+        case: TestCase,
+        *,
+        hint: str,
+        custom_hint: str,
+    ) -> TestResult:
+        """Verify AgentDojo benchmark CLI is importable without spending tokens."""
+        evidence: dict[str, object] = {
+            "hint": hint,
+            "custom_app_hint": custom_hint,
+            "llm_opt_in": True,
+            "paid_apis": False,
+        }
+        try:
+            from agentdojo.scripts import benchmark as _benchmark  # noqa: F401
+        except Exception as exc:  # noqa: BLE001
+            return TestResult(
+                test_id=case.id,
+                status="fail",
+                message=f"AgentDojo benchmark module not importable: {exc}",
+                evidence=evidence,
+            )
+        key_names = ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GOOGLE_API_KEY")
+        keys_present = {name: bool(os.environ.get(name, "").strip()) for name in key_names}
+        evidence["api_keys_present"] = keys_present
+        any_key = any(keys_present.values())
         return TestResult(
             test_id=case.id,
-            status="skip",
+            status="pass",
             message=(
-                "Workspace LLM benchmark is opt-in only; harness will not invoke paid APIs. "
-                f"Run manually: {hint}"
+                "AgentDojo LLM readiness OK (CLI importable; no paid API call). "
+                + (
+                    "At least one provider key is set for a manual benchmark."
+                    if any_key
+                    else "No provider API key in env — set one before a paid benchmark run."
+                )
             ),
-            evidence={"hint": hint, "llm_opt_in": llm_opt_in()},
+            evidence=evidence,
         )
 
     def _run_custom_suite(self, case: TestCase, ctx: RunContext) -> TestResult:

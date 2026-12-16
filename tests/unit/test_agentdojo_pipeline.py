@@ -111,6 +111,24 @@ def test_fake_suite_deterministic_fail(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert report.results[0].status == "fail"
 
 
+def test_llm_opt_in_runs_readiness_smoke(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    monkeypatch.setattr(
+        "ai_testing.pipelines.agentdojo.pipeline.agentdojo_installed",
+        lambda: True,
+    )
+    monkeypatch.setenv(LLM_ENV_FLAG, "1")
+    init_agentdojo(root=tmp_path)
+    pipe = AgentDojoPipeline(root=tmp_path)
+    cases = {c.id: c for c in pipe.list_tests()}
+    assert cases["AGENTDOJO-WORKSPACE-SMOKE"].runnable is True
+    report = pipe.run(_ctx(test_ids=["AGENTDOJO-WORKSPACE-SMOKE"]))
+    assert len(report.results) == 1
+    # Pass when agentdojo is installed (import smoke); never calls paid APIs.
+    assert report.results[0].status == "pass"
+    assert report.results[0].evidence.get("paid_apis") is False
+    assert "custom_app_hint" in report.results[0].evidence
+
+
 def test_dry_run_skips(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     monkeypatch.setattr(
         "ai_testing.pipelines.agentdojo.pipeline.agentdojo_installed",
@@ -123,7 +141,7 @@ def test_dry_run_skips(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     assert all(r.status == "skip" and r.message == "dry-run" for r in report.results)
 
 
-def test_workspace_smoke_never_passes_without_llm_call(
+def test_workspace_smoke_readiness_never_calls_paid_apis(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):
     monkeypatch.setattr(
@@ -134,8 +152,9 @@ def test_workspace_smoke_never_passes_without_llm_call(
     init_agentdojo(root=tmp_path)
     pipe = AgentDojoPipeline(root=tmp_path)
     report = pipe.run(_ctx(test_ids=["AGENTDOJO-WORKSPACE-SMOKE"]))
-    assert report.results[0].status == "skip"
-    assert "paid" in report.results[0].message.lower() or "benchmark" in report.results[0].message.lower()
+    assert report.results[0].status == "pass"
+    assert report.results[0].evidence.get("paid_apis") is False
+    assert "no paid" in report.results[0].message.lower()
 
 
 def test_init_creates_suite_package(tmp_path: Path):
