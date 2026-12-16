@@ -8,7 +8,7 @@
 
 **AI trustworthiness testing harness** for live application targets and optional in-repo agent security evaluation.
 
-Version **0.4.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing` · Showcase: [GitHub Pages](https://bsommers.github.io/ai-testing-harness/)
+Version **0.5.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing` · Showcase: [GitHub Pages](https://bsommers.github.io/ai-testing-harness/)
 
 ## What it does
 

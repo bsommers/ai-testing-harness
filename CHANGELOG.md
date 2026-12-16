@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-15
 
 ### Added
 
@@ -12,6 +12,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Package version **0.5.0**
 - `evals/agentdojo` `custom_app` suite now wraps `office_agent` via thin `Depends` adapters instead of owning the domain tools inline
 
 ## [0.4.0] - 2026-12-12
@@ -76,6 +77,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tiered pytest suite and `scripts/verify.sh` verification runner
 - Documentation suite and neon-grid GitHub Pages showcase
 
+[0.5.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.5.0
 [0.4.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.4.0
 [0.3.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.3.0
 [0.2.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.2.0

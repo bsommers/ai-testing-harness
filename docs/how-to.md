@@ -1,6 +1,6 @@
 # How-to recipes
 
-Short, copy-paste workflows. All commands match the v0.4.0 CLI.
+Short, copy-paste workflows. All commands match the v0.5.0 CLI.
 
 ## Stub smoke profile (no network)
 

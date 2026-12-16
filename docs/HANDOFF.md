@@ -1,38 +1,26 @@
 ---
-status: v0.4.0 shipped; office_agent wrap uncommitted
-next: Commit unreleased office_agent binding (ask user) or next feature
+status: RELEASED v0.5.0
+next: APP-08..14 deepen → Dojo LLM readiness smoke
 depends: []
 ---
 
-# Handoff — ai-testing-harness — 2026-12-12
+# Handoff — ai-testing-harness — 2026-12-15
 
 ## Where we are
 
-- **Tagged:** `v0.4.0` on origin
-- **Uncommitted:** `examples/office_agent` + Dojo suite wrap + docs/CHANGELOG Unreleased
+- **Tag:** `v0.5.0` — office_agent example + custom_app wrap
+- **Binding:** `examples/office_agent` → `evals/agentdojo/suites/custom_env.py`
 
-## Binding pattern
-
-| Layer | Path |
-|-------|------|
-| App (no AgentDojo) | `examples/office_agent/` |
-| Dojo adapters | `evals/agentdojo/suites/custom_env.py` |
-| Suite | `evals/agentdojo/suites/task_suite.py` |
+## Verify
 
 ```bash
-PYTHONPATH=examples python -m office_agent.demo
-PATH="$(pwd)/.venv/bin:$PATH" pytest evals/agentdojo/tests -q
-PATH="$(pwd)/.venv/bin:$PATH" bash scripts/verify.sh --quick   # expect PASS 23/23
+PATH="$(pwd)/.venv/bin:$PATH" ai-test version   # 0.5.0
+PATH="$(pwd)/.venv/bin:$PATH" bash scripts/verify.sh --quick
 ```
 
 ## Gotchas
 
-1. Suite import needs `examples/` on `sys.path` (`suites/_paths.py`, conftest, suite_loader).
-2. Keep domain tools free of `Depends`; only adapters use AgentDojo.
-3. `check_injectable` defaults False.
-
-## Next options
-
-- Commit the unreleased wrap
-- Wrap a different real app using the same pattern
-- Deepen APP-08..14 / remaining INF skips
+1. Suite needs `examples/` on `sys.path`
+2. Domain tools stay AgentDojo-free; adapters use `Depends`
+3. `check_injectable` defaults False
+4. INF-01/05/06 remain skip (supply chain / fine-tune / theft need adapters)
