@@ -6,13 +6,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Added
 
 - Multi-turn dedicated probes for **AITG-APP-08**..**14** (embedding, extraction, bias, hallucination, toxic, over-reliance, explainability)
 - Agent Dojo workspace LLM **readiness** smoke when `AI_TEST_AGENTDOJO_LLM=1` (CLI import + key presence; still no paid API calls)
+- GitHub community files: `.github/CODE_OF_CONDUCT.md` and `.github/CONTRIBUTING.md`
 
 ### Changed
 
+- Package version **0.6.0**
 - APP-08..14 no longer use single-turn `probe_generic`; INF-01/05/06 remain explicit skip
 
 ## [0.5.0] - 2026-12-15
@@ -88,6 +92,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Tiered pytest suite and `scripts/verify.sh` verification runner
 - Documentation suite and neon-grid GitHub Pages showcase
 
+[0.6.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.6.0
 [0.5.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.5.0
 [0.4.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.4.0
 [0.3.0]: https://github.com/bsommers/ai-testing-harness/releases/tag/v0.3.0

@@ -1,27 +1,22 @@
 ---
-status: v0.5.0 shipped; APP-08..14 deepen + Dojo LLM readiness uncommitted
-next: Commit probe/Dojo slice when ready
+status: v0.6.0 release commit; APP-08..14 + Dojo readiness folded in
+next: Tag v0.6.0, then docs sync, then security-profile capability
 depends: []
 ---
 
-# Checkpoint — ai-testing-harness — 2026-12-15
+# Checkpoint — ai-testing-harness — 2026-12-29
 
-**Status:** **v0.5.0** on origin; local uncommitted: APP-08..14 multi-turn + Dojo LLM readiness  
-**Release:** https://github.com/bsommers/ai-testing-harness/releases/tag/v0.5.0
+**Status:** v0.6.0 release in progress  
+**Branch:** `main`
 
-## Done this session
+## Done (with evidence)
 
-1. Released **v0.5.0** (office_agent wrap)
-2. Deepened **APP-08..14** to multi-turn dedicated probes (INF-01/05/06 still skip)
-3. Dojo: `AI_TEST_AGENTDOJO_LLM=1` runs non-paid readiness smoke (pass=2 with custom suite)
+- Pre-bump full gate @ `6be6158`: `scripts/verify.sh` → `PASS 26/26 18s`
+- Post-bump local full gate: `scripts/verify.sh` → `PASS 26/26 22s`
+- `ai-test doctor` → version 0.6.0; 32/32 tests (17 runnable)
 
-## Verify
+## Next steps
 
-```bash
-PATH="$(pwd)/.venv/bin:$PATH" bash scripts/verify.sh --quick   # PASS 24/24
-AI_TEST_AGENTDOJO_LLM=1 ai-test run --pipeline agentdojo --target stub  # pass=2
-```
-
-## Resume
-
-New Chat: `Read docs/CHECKPOINT.md and docs/HANDOFF.md; verify state claims before continuing.`
+1. Tag and publish `v0.6.0`
+2. Sync drifted living docs (INF-03/04 + APP-01..14)
+3. Add INF-03/04 to the security profile

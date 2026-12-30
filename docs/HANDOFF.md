@@ -1,30 +1,16 @@
 ---
-status: v0.5.0 tagged; APP-08..14 + Dojo LLM readiness local
-next: Commit + push unreleased probe/Dojo work (ask user)
+status: v0.6.0 version bump verified; tag pending
+next: git tag -a v0.6.0 && publish GitHub release
 depends: []
 ---
 
-# Handoff — ai-testing-harness — 2026-12-15
+# Handoff — ai-testing-harness — 2026-12-29
 
-## Shipped
+## Shipping
 
-- **v0.5.0** — `examples/office_agent` + custom_app wrap  
-  https://github.com/bsommers/ai-testing-harness/releases/tag/v0.5.0
-
-## Uncommitted
-
-- Multi-turn **APP-08..14** probes + unit/system tests
-- Agent Dojo workspace smoke: opt-in readiness (import + keys; `paid_apis: false`)
-- Docs / CHANGELOG Unreleased
+- **v0.6.0** folds Unreleased APP-08..14 multi-turn probes, Dojo LLM readiness smoke, and GitHub community files.
 
 ## Verify
 
-```bash
-PATH="$(pwd)/.venv/bin:$PATH" bash scripts/verify.sh --quick
-AI_TEST_AGENTDOJO_LLM=1 PATH="$(pwd)/.venv/bin:$PATH" ai-test run --pipeline agentdojo --target stub
-```
-
-## Notes
-
-- INF-01/05/06 remain skip (need adapters)
-- Paid AgentDojo benchmarks stay manual CLI
+- Pre-bump: `scripts/verify.sh` → `PASS 26/26 18s` @ `6be6158`
+- Post-bump: `scripts/verify.sh` → `PASS 26/26 22s`; `ai-test version` → `0.6.0`

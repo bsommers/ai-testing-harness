@@ -11,7 +11,7 @@ ai-test doctor && ai-test list
 ai-test run --pipeline owasp --target stub --profile smoke
 ```
 
-CLI subcommands (v0.5.0): `version`, `doctor`, `list`, `init`, `run`, `report`, `compare` — flags in `src/ai_testing/surfaces/cli.py`. Profiles: `smoke|app|security|full`. Multi-turn via `TargetClient.send_messages`. Composite Action: `.github/actions/ai-test-security`. Do not invent flags.
+CLI subcommands (v0.6.0): `version`, `doctor`, `list`, `init`, `run`, `report`, `compare` — flags in `src/ai_testing/surfaces/cli.py`. Profiles: `smoke|app|security|full`. Multi-turn via `TargetClient.send_messages`. Composite Action: `.github/actions/ai-test-security`. Do not invent flags.
 
 ## Architecture map
 
