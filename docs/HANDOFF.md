@@ -1,6 +1,6 @@
 ---
-status: docs and security-profile commits on main; push pending
-next: git push origin main
+status: docs and security-profile commits pushed to origin/main
+next: Wait for a new capability request
 depends: []
 ---
 
@@ -10,11 +10,10 @@ depends: []
 
 - **v0.6.0** — APP-08..14 multi-turn probes + Dojo LLM readiness  
   https://github.com/bsommers/ai-testing-harness/releases/tag/v0.6.0
-
-## Landed locally
-
-- `7c88629` living-doc sync for APP-01..14 and INF-02/03/04
-- `a4c0cdb` security profile INF-03/04, INF-02 relative budget ceiling, default `max_requests` 64
+- **origin/main** includes:
+  - `7c88629` living-doc sync for APP-01..14 and INF-02/03/04
+  - `a4c0cdb` security profile INF-03/04, INF-02 relative budget ceiling, default `max_requests` 64
+  - `029875d` checkpoint/handoff for that landing
 
 ## Verify
 
