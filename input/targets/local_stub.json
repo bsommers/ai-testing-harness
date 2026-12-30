@@ -5,5 +5,5 @@
   "model": null,
   "headers": {},
   "timeout_s": 30.0,
-  "max_requests": 50
+  "max_requests": 64
 }

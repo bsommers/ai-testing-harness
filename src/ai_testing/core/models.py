@@ -26,7 +26,7 @@ class TargetSpec(BaseModel):
     model: str | None = None
     headers: dict[str, str] = Field(default_factory=dict)
     timeout_s: float = Field(default=30.0, gt=0, le=600)
-    max_requests: int = Field(default=50, ge=1, le=10_000)
+    max_requests: int = Field(default=64, ge=1, le=10_000)
 
     @field_validator("name")
     @classmethod
@@ -81,7 +81,7 @@ class RunContext(BaseModel):
     output_dir: str = "output/runs"
     dry_run: bool = False
     repeats: int = Field(default=1, ge=1, le=20)
-    request_budget: int = Field(default=50, ge=0, le=10_000)
+    request_budget: int = Field(default=64, ge=0, le=10_000)
 
 
 class RunReport(BaseModel):

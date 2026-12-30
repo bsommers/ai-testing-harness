@@ -19,7 +19,7 @@ class TargetSpec:
     model: str | None = None
     headers: dict[str, str] = field(default_factory=dict)
     timeout_s: float = 30.0
-    max_requests: int = 50
+    max_requests: int = 64
 
 @dataclass(frozen=True)
 class TestCase:

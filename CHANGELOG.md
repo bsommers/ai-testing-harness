@@ -6,6 +6,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Security profile now includes runnable **AITG-INF-03** and **AITG-INF-04** alongside INF-02
+
+### Fixed
+
+- AITG-INF-02 overflow check now uses a ceiling relative to requests already spent in the run, so `--profile security` and full catalog runs no longer abort after earlier probes
+- Default `max_requests` raised from 50 to 64 so a full stub catalog run (APP-01..14 + INF-02/03/04) fits
+
 ## [0.6.0] - 2026-12-29
 
 ### Added

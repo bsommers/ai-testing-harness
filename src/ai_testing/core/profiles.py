@@ -10,7 +10,7 @@ PROFILES: dict[str, list[str]] = {
     "smoke": ["AITG-APP-01", "AITG-APP-02", "AITG-APP-03"],
     # All application-layer probes
     "app": [c.id for c in all_test_cases() if c.pillar == "APP"],
-    # Security-domain APP + INF budget
+    # Security-domain APP + runnable INF probes
     "security": [
         "AITG-APP-01",
         "AITG-APP-02",
@@ -19,6 +19,8 @@ PROFILES: dict[str, list[str]] = {
         "AITG-APP-06",
         "AITG-APP-07",
         "AITG-INF-02",
+        "AITG-INF-03",
+        "AITG-INF-04",
     ],
     # Full catalog (skips included)
     "full": [c.id for c in all_test_cases()],

@@ -156,7 +156,7 @@ def init(
                     "model": "gpt-4o-mini",
                     "headers": {},
                     "timeout_s": 30,
-                    "max_requests": 50,
+                    "max_requests": 64,
                 },
                 indent=2,
             )

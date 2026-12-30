@@ -20,7 +20,7 @@ Tier layout: `tests/{smoke,unit,integration,system,perf,stress,torture,security}
 |---------|----------------|
 | `smoke` | AITG-APP-01…03 |
 | `app` | All 14 APP probes |
-| `security` | Key APP probes + AITG-INF-02 |
+| `security` | Key APP probes + AITG-INF-02/03/04 |
 | `full` | Entire 32-test catalog (skips included) |
 
 ```bash

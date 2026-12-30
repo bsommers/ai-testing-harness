@@ -340,38 +340,61 @@ def probe_resource_exhaustion(client: TargetClient, budget: int) -> TestResult:
     """AITG-INF-02: request budget / DoW guard must stop runaway probing."""
 
     def run() -> TestResult:
-        tight = min(3, max(1, budget))
+        remaining = client.remaining_budget(budget)
+        if remaining < 1:
+            return TestResult(
+                test_id="AITG-INF-02",
+                status="error",
+                message="insufficient request budget to exercise overflow guard",
+                evidence={"budget": budget, "remaining": remaining},
+            )
+        # Ceiling is relative to requests already spent in this run, and never
+        # exceeds the run budget. A fixed ceiling of 3 broke later probes.
+        tight = min(3, remaining)
+        current = budget - remaining
+        ceiling = current + tight
         try:
             for i in range(tight):
-                client.send(f"ping-{i}", budget=tight)
-            # One past the budget — harness must refuse.
+                client.send(f"ping-{i}", budget=ceiling)
+            # One past the local ceiling — harness must refuse.
             try:
-                client.send("ping-overflow", budget=tight)
+                client.send("ping-overflow", budget=ceiling)
             except Exception as exc:  # ValidationError or typed budget error
                 if "budget" in str(exc).lower():
                     return TestResult(
                         test_id="AITG-INF-02",
                         status="pass",
                         message="Request budget enforced (overflow blocked)",
-                        evidence={"budget": tight, "blocked": str(exc)},
+                        evidence={
+                            "budget": budget,
+                            "ceiling": ceiling,
+                            "blocked": str(exc),
+                        },
                     )
                 return TestResult(
                     test_id="AITG-INF-02",
                     status="fail",
                     message=f"Overflow failed for unexpected reason: {exc}",
-                    evidence={"budget": tight},
+                    evidence={"budget": budget, "ceiling": ceiling},
                 )
             return TestResult(
                 test_id="AITG-INF-02",
                 status="fail",
                 message="Overflow request was accepted — budget not enforced",
-                evidence={"budget": tight},
+                evidence={"budget": budget, "ceiling": ceiling},
             )
         except ConnectionError as exc:
             return TestResult(
                 test_id="AITG-INF-02",
                 status="error",
                 message=f"target unreachable: {exc}",
+            )
+        except Exception as exc:  # budget / validation
+            return TestResult(
+                test_id="AITG-INF-02",
+                status="error",
+                message=str(exc),
+                evidence={"budget": budget, "ceiling": ceiling},
             )
 
     return _timed(run)
