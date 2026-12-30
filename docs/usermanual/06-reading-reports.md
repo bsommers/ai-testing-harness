@@ -19,7 +19,7 @@ Shows a table: test id, status (color), message (truncated), then numeric **summ
 | `error` | Harness or target error (e.g. connection) |
 | `skip` | Not runnable in this configuration (with reason in message) |
 
-**Important:** Skips are normal for MOD/INF/DAT in v0.1.0. They are not passes.
+**Important:** Skips are normal for MOD, DAT, and INF-01/05/06. They are not passes.
 
 ## Summary block
 
@@ -38,4 +38,4 @@ Keep reports out of version control; `output/` is for local/CI artifacts.
 
 ## Compare runs
 
-Use your own diff tooling on two JSON files, or filter results by `test_id` in `jq`. Future versions may add aggregate commands; v0.1.0 is **list / run / report** only.
+Use `ai-test compare <before> <after>` to diff statuses, or filter results by `test_id` in `jq`.

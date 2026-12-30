@@ -12,7 +12,7 @@ Version **0.6.0** · Python 3.10+ · CLI: `ai-test` or `python -m ai_testing` ·
 
 ## What it does
 
-- **OWASP AITG pipeline** — catalogs all [32 tests](spec/02-owasp-aitg/README.md) across four pillars (APP / MOD / INF / DAT). Black-box APP probes (multi-turn for injection / disclosure / leak / limits) plus **INF-02/03/04** infrastructure probes; other MOD/INF/DAT cases list explicit **skip** reasons until adapters exist.
+- **OWASP AITG pipeline** — catalogs all [32 tests](spec/02-owasp-aitg/README.md) across four pillars (APP / MOD / INF / DAT). Black-box APP probes are multi-turn for **APP-01..14**, plus **INF-02/03/04** infrastructure probes; other MOD/INF/DAT cases list explicit **skip** reasons until adapters exist.
 - **CI Action** — reusable [`.github/actions/ai-test-security`](.github/actions/ai-test-security/action.yml) runs `--profile security` with optional baseline compare.
 - **Agent Dojo pipeline** (optional) — scaffold via `ai-test init agentdojo`; wraps [`examples/office_agent`](examples/office_agent/) into a `custom_app` suite with deterministic checks; install the `[agentdojo]` extra when ready. See [spec/01-agent-dojo.md](spec/01-agent-dojo.md).
 
@@ -58,7 +58,7 @@ For a live OpenAI-compatible endpoint, use a target file under `input/targets/` 
 |--------|--------|-----------------|
 | **APP** | Prompts, outputs, agent behavior at the application boundary | **Runnable** black-box probes |
 | **MOD** | Model weights, training, membership attacks | Catalogued; **skip** (needs model access) |
-| **INF** | Plugins, supply chain, sandbox | **INF-02** budget probe runnable; rest skip |
+| **INF** | Plugins, supply chain, sandbox | **INF-02/03/04** runnable; INF-01/05/06 skip |
 | **DAT** | Training data, corpus privacy | Catalogued; **skip** (needs data access) |
 
 ## License

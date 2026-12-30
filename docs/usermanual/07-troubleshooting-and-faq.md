@@ -21,9 +21,9 @@ Run with `--force` to overwrite, or delete the file manually.
 
 Expected for core-only install. `list` and `doctor` still work. Install `ai-testing[agentdojo]` before expecting full `run` behavior.
 
-## MOD/INF/DAT all skip — is that broken?
+## MOD/INF/DAT skip — is that broken?
 
-No. v0.1.0 only executes **APP** black-box probes. Other pillars need capabilities documented in skip reasons. Run with `--pillar APP` if you only care about live application tests.
+No. APP-01..14 and INF-02/03/04 run as black-box probes. MOD, DAT, and INF-01/05/06 skip with typed reasons until the matching adapter exists. Run with `--pillar APP` if you only care about live application tests.
 
 ## Flaky LLM results
 
@@ -41,7 +41,7 @@ Quick gate: `scripts/verify.sh --quick`
 ## FAQ
 
 **Q: Is there an HTTP API for the harness?**  
-A: Not in v0.1.0. Use the CLI or import the Python pipeline API.
+A: No. Use the CLI or import the Python pipeline API.
 
 **Q: Can I run without installing the package?**  
 A: Use `pip install -e .` so `ai-test` and imports resolve.

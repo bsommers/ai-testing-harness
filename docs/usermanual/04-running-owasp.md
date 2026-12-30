@@ -19,7 +19,7 @@ ai-test run --pipeline owasp --target stub --pillar APP
 ai-test run --pipeline owasp --target stub
 ```
 
-Summary will show a non-zero **skip** count for MOD/INF/DAT.
+Summary will show a non-zero **skip** count for MOD, DAT, and INF-01/05/06.
 
 ## Filter by test id
 

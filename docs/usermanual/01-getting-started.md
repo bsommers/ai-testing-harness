@@ -22,7 +22,7 @@ ai-test version
 python -m ai_testing version
 ```
 
-Both should print `0.1.0`.
+Both should print `0.6.0`.
 
 ## Health check
 
@@ -32,7 +32,7 @@ ai-test doctor
 
 Expect:
 
-- **version** 0.1.0  
+- **version** 0.6.0  
 - **pipelines** including `owasp` and `agentdojo`  
 - **owasp catalog** `32/32` tests  
 - **agentdojo extra** installed or “not installed (optional)”  

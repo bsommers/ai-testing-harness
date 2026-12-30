@@ -57,7 +57,7 @@ ai-test list
 # OWASP application tests only
 ai-test list --pipeline owasp --pillar APP
 
-# See MOD/INF/DAT with Runnable=skip in the table
+# See MOD/DAT with Runnable=skip in the table
 ai-test list --pipeline owasp --pillar MOD
 ```
 

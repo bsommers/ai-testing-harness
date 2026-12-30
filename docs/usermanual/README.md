@@ -1,6 +1,6 @@
 # User manual
 
-Step-by-step guide for **ai-test** v0.1.0. Read in order the first time; later chapters stand alone.
+Step-by-step guide for **ai-test** v0.6.0. Read in order the first time; later chapters stand alone.
 
 | # | Chapter | Summary |
 |---|---------|---------|

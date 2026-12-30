@@ -31,5 +31,5 @@ Out of scope for v1: exposing an HTTP API, MCP server, or GUI for the harness it
 
 - `ai-test list` shows **32** AITG IDs across **APP, MOD, INF, DAT**.  
 - `ai-test run --pipeline owasp --pillar APP` produces a `RunReport` with pass/fail/error/skip counts.  
-- MOD/INF/DAT runs document **why** each test was skipped.  
+- MOD/DAT and INF-01/05/06 runs document **why** each test was skipped.  
 - `ai-test init agentdojo` scaffolds `evals/agentdojo/` without requiring the package at init time.
